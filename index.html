@@ -1502,7 +1502,7 @@ function loadDemo(){
 const G={db:null,id:null,cfg:null,tree:null,players:[],myDoc:{entries:{}},myGid:null,name:'',timer:null,tick:null,sig:'',valid:[],win:{},pp:null,wasLive:undefined};
 try{G.name=localStorage.getItem('shorashim.pname')||''}catch{}
 /* ---------- standalone hosting: no claude.ai account, Firebase Firestore over REST ---------- */
-const FB={projectId:'',apiKey:''}; // מלא כאן את פרטי Firebase (ראה README.md)
+const FB={projectId:'shorashim-905b8',apiKey:'AIzaSyCUcoWDx9nxVMacLDUN4cqfnZaef6e6KRY'}; // מלא כאן את פרטי Firebase (ראה README.md)
 const STANDALONE=!(window.claude&&window.claude.use);
 function fsEnc(v){
   if(v===null||v===undefined)return{nullValue:null};
