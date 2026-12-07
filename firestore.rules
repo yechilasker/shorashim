@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // כל משחק חי תחת קוד חדר אקראי. מי שמכיר את הקוד (מהקישור) יכול לקרוא ולכתוב.
+    // אין דרך לרשום את כל החדרים.
+    match /rooms/{room}/{document=**} {
+      allow read, write: if true;
+    }
+
+    // משחק "מי מכיר את האחיינים". התשובות מוסתרות עד שבעל המשחק חושף.
+    match /games/{game} {
+      function signedIn() { return request.auth != null; }
+      function info() { return get(/databases/$(database)/documents/games/$(game)).data; }
+      function isOwner() { return signedIn() && info().owner == request.auth.uid; }
+      function memberPath() { return /databases/$(database)/documents/games/$(game)/members/$(request.auth.uid); }
+      function playerPath(token) { return /databases/$(database)/documents/games/$(game)/players/$(token); }
+      function joined() { return signedIn() && exists(memberPath()); }
+      function myToken() { return get(memberPath()).data.token; }
+      function hidden() { return info().revealed == false; }
+
+      allow get: if signedIn() && (resource.data.owner == request.auth.uid || joined());
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.revealed == false;
+      // אחרי החשיפה אי אפשר להסתיר שוב
+      allow update: if signedIn() && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == request.auth.uid
+        && (resource.data.revealed == false || request.resource.data.revealed == true);
+
+      match /players/{token} {
+        allow get: if signedIn();
+        allow list, write: if isOwner();
+      }
+      match /members/{uid} {
+        allow write: if signedIn() && request.auth.uid == uid
+          && exists(playerPath(request.resource.data.token));
+      }
+      match /answers/{token} {
+        allow get: if (joined() && myToken() == token) || (!hidden() && (joined() || isOwner()));
+        allow list: if !hidden() && (joined() || isOwner());
+        allow create, update: if joined() && myToken() == token && hidden()
+          && request.resource.data.k == get(playerPath(token)).data.k;
+      }
+      // משחק המהירות: כולם רואים, והראשון שממלא פרט זוכה בו
+      match /entries/{entry} {
+        function myK() { return get(playerPath(myToken())).data.k; }
+        function claim() {
+          return joined() && hidden() && info().mode == 'race'
+            && request.resource.data.by == myK()
+            && request.resource.data.k != myK()
+            && entry == request.resource.data.k + '_' + request.resource.data.kid + '_' + request.resource.data.field
+            && request.resource.data.rejected == false
+            && request.resource.data.u == request.time;
+        }
+        // סימון "לא נכון": ההורה של הענף או בעל המשחק
+        function judge() {
+          return (isOwner() || (joined() && resource.data.k == myK()))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rejected', 'u'])
+            && request.resource.data.rejected == true
+            && request.resource.data.u == request.time;
+        }
+        allow read: if isOwner() || joined();
+        allow create: if claim();
+        allow update: if (resource.data.rejected == true && claim()) || judge();
+      }
+      match /progress/{k} {
+        allow read: if isOwner() || joined();
+        allow create, update: if joined() && hidden() && get(playerPath(myToken())).data.k == k;
+      }
+    }
+
+    // אילן משותף. דורש להפעיל Anonymous Authentication.
+    match /trees/{tree} {
+      function signedIn() { return request.auth != null; }
+      function info() { return get(/databases/$(database)/documents/trees/$(tree)).data; }
+      function isOwner() { return signedIn() && info().owner == request.auth.uid; }
+      function memberPath() { return /databases/$(database)/documents/trees/$(tree)/members/$(request.auth.uid); }
+      function linkPath(token) { return /databases/$(database)/documents/trees/$(tree)/links/$(token); }
+      function myLink() { return get(linkPath(get(memberPath()).data.token)).data; }
+      // מי שנכנס דרך קישור שלא נחסם
+      function active() { return signedIn() && exists(memberPath()) && myLink().blocked == false; }
+      function canEdit() { return active() && myLink().role == 'edit'; }
+
+      allow get: if signedIn() && (resource.data.owner == request.auth.uid || active());
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow update: if signedIn() && (
+        (resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid)
+        || (canEdit() && resource.data.approval == false
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rev'])));
+
+      match /people/{person} {
+        allow read: if isOwner() || active();
+        allow write: if isOwner() || (canEdit() && info().approval == false);
+      }
+      match /links/{token} {
+        // הקוד של הקישור ארוך ואקראי. רק בעל האילן יכול לראות את הרשימה ולשנות.
+        allow get: if signedIn();
+        allow list, write: if isOwner();
+      }
+      match /members/{uid} {
+        allow write: if signedIn() && request.auth.uid == uid
+          && get(linkPath(request.resource.data.token)).data.blocked == false;
+      }
+      match /pending/{item} {
+        allow create: if canEdit()
+          && request.resource.data.token == get(memberPath()).data.token;
+        allow read, delete: if isOwner();
+      }
+    }
+  }
+}
