@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שורשים</title>
+<meta name="theme-color" content="#0B5E63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: full-bleed pannable canvas of generations, floating detail panel, calendar as second view. */
+:root{
+  --bg:#EBEFF2; --dot:#CBD3DB; --surface:#FFFFFF; --surface2:#F4F6F8; --ink:#14212C; --muted:#5B6976;
+  --line:#D6DDE4; --link:#9AA8B5; --accent:#0E6E66; --accent-ink:#FFFFFF; --accent-soft:#DDF0ED;
+  --gold:#A87618; --gold-soft:#F6ECD6; --plum:#6C4F8F; --plum-soft:#ECE6F5;
+  --male:#3B6EA8; --female:#B04A6C; --other:#7B6AB0; --danger:#B3362E;
+  --shadow:0 1px 2px rgba(20,33,44,.08),0 6px 18px rgba(20,33,44,.08);
+  --shadow-lg:0 10px 40px rgba(20,33,44,.22);
+  --f-display:'Frank Ruhl Libre','David Libre',Georgia,serif;
+  --f-body:'Heebo','Segoe UI',Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D141B; --dot:#22303D; --surface:#17212B; --surface2:#1E2B37; --ink:#E8EEF3; --muted:#94A2AF;
+    --line:#2B3947; --link:#506274; --accent:#47C6B8; --accent-ink:#04211E; --accent-soft:#143A38;
+    --gold:#E3B45C; --gold-soft:#3A2F17; --plum:#B7A0DC; --plum-soft:#2D2542;
+    --male:#76A5DE; --female:#E484A4; --other:#A99BDD; --danger:#F27C72;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+    --shadow-lg:0 10px 40px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D141B; --dot:#22303D; --surface:#17212B; --surface2:#1E2B37; --ink:#E8EEF3; --muted:#94A2AF;
+  --line:#2B3947; --link:#506274; --accent:#47C6B8; --accent-ink:#04211E; --accent-soft:#143A38;
+  --gold:#E3B45C; --gold-soft:#3A2F17; --plum:#B7A0DC; --plum-soft:#2D2542;
+  --male:#76A5DE; --female:#E484A4; --other:#A99BDD; --danger:#F27C72;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{flex:none;display:block}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
+
+/* header */
+header.top{display:flex;align-items:center;gap:14px;padding:0 18px;height:60px;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:30;flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:900;font-size:25px;letter-spacing:.2px}
+.brand .mark{width:34px;height:34px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.tabs{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.tab{border:0;background:transparent;padding:6px 14px;border-radius:9px;font-weight:500;color:var(--muted);display:flex;gap:7px;align-items:center}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+.spacer{flex:1}
+.searchbox{position:relative;width:min(300px,34vw)}
+.searchbox input{width:100%;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);padding:0 38px 0 12px}
+.searchbox .ic{position:absolute;right:12px;top:10px;color:var(--muted);pointer-events:none}
+.results{position:absolute;top:44px;inset-inline:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;display:none;max-height:300px;overflow:auto;z-index:50}
+.results.open{display:block}
+.results button{display:flex;width:100%;gap:10px;align-items:center;border:0;background:transparent;padding:7px 8px;border-radius:8px;text-align:start}
+.results button:hover,.results button:focus-visible{background:var(--surface2)}
+.results small{color:var(--muted)}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;position:relative;color:var(--ink)}
+.icon-btn:hover{background:var(--surface2)}
+.badge-n{position:absolute;top:-6px;left:-6px;min-width:19px;height:19px;border-radius:10px;background:var(--gold);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.sync.ok i{background:var(--accent)}
+
+/* buttons / form */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:8px 14px;font-weight:500;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>label,.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.field input[type=text],.field input[type=number],.field textarea,.field select{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:9px 11px;width:100%}
+.field input.bad{border-color:var(--danger)}
+.field textarea{min-height:76px;resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);min-height:18px}
+.hint.err{color:var(--danger)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface2)}
+.seg label{flex:1;text-align:center;padding:8px 6px;cursor:pointer;font-size:14px;border-inline-start:1px solid var(--line)}
+.seg label:first-child{border-inline-start:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+span{font-weight:700}
+.seg label:has(input:checked){background:var(--accent);color:var(--accent-ink)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:-3px}
+.check{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:14.5px}
+.check input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* views */
+main{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+#viewport{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,var(--dot) 1.2px,transparent 0);background-size:26px 26px;direction:ltr}
+#viewport.panning{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world.anim{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#links path{fill:none;stroke:var(--link);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#links path.sp{stroke:var(--gold);stroke-width:2.5}
+.glabel{position:absolute;font-family:var(--f-display);font-size:15px;color:var(--muted);white-space:nowrap;direction:rtl;display:flex;align-items:center;gap:8px;height:30px;pointer-events:none}
+.glabel::before{content:"";width:22px;height:1px;background:var(--link)}
+.card{position:absolute;width:196px;height:86px;direction:rtl;background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:11px;padding:0 15px 0 10px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:box-shadow .2s,transform .2s,border-color .2s}
+.card::before{content:"";position:absolute;right:0;top:14px;bottom:14px;width:4px;border-radius:4px 0 0 4px;background:var(--c,var(--other))}
+.card.g-m{--c:var(--male)} .card.g-f{--c:var(--female)} .card.g-o{--c:var(--other)}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow),0 10px 26px rgba(20,33,44,.12)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent),var(--shadow);z-index:5}
+.card.enter{animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.ph{width:56px;height:56px;border-radius:50%;flex:none;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:var(--c);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:20px;overflow:hidden;border:2px solid color-mix(in srgb,var(--c) 45%,var(--surface))}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card.dead .ph img{filter:grayscale(.85)}
+.card.dead{background:color-mix(in srgb,var(--surface) 85%,var(--muted))}
+.tx{min-width:0;flex:1}
+.nm{font-weight:700;font-size:15px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dt{font-size:12.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.card.unk{border-style:dashed;background:transparent;box-shadow:none}
+.card.unk .nm{color:var(--muted);font-weight:500}
+.tag{position:absolute;top:-10px;right:14px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;padding:1px 9px;border-radius:9px}
+.soon{position:absolute;top:-9px;left:12px;background:var(--gold);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 8px 1px 7px;display:flex;gap:4px;align-items:center}
+.soon.flame{background:var(--plum)}
+.add{position:absolute;width:28px;height:28px;border-radius:50%;border:2px solid var(--surface);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;padding:0;transform:scale(0);transition:transform .18s;z-index:6}
+.add.t{top:-15px;left:calc(50% - 14px)} .add.b{bottom:-15px;left:calc(50% - 14px)} .add.r{right:-15px;top:calc(50% - 14px)} .add.l{left:-15px;top:calc(50% - 14px)}
+.card.sel .add{transform:scale(1)}
+@media (hover:hover){.card:hover .add{transform:scale(1)}}
+.add:hover{filter:brightness(1.15)}
+.add::after{content:attr(data-tip);position:absolute;white-space:nowrap;background:var(--ink);color:var(--bg);font-size:12px;padding:3px 8px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .15s;font-weight:500}
+.add.t::after{bottom:34px}.add.b::after{top:34px}.add.r::after{right:34px}.add.l::after{left:34px}
+.add:hover::after{opacity:1}
+
+.zoomctl{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:10}
+.zoomctl .icon-btn{box-shadow:var(--shadow)}
+.legend{position:absolute;right:16px;top:14px;z-index:10;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted);box-shadow:var(--shadow);display:flex;gap:12px;align-items:center}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.demo-bar{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:12;background:var(--gold-soft);border:1px solid var(--gold);color:var(--ink);border-radius:13px;padding:7px 8px 7px 14px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);font-size:14px;max-width:calc(100% - 32px)}
+
+/* panel */
+#panel{position:absolute;left:14px;top:14px;bottom:14px;width:352px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);z-index:20;display:flex;flex-direction:column;transform:translateX(-120%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#panel.open{transform:none}
+.pn-scroll{overflow:auto;flex:1;padding:0 20px 20px}
+.pn-head{position:relative;padding:22px 20px 14px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--other)) 16%,var(--surface)),var(--surface))}
+.pn-close{position:absolute;top:12px;left:12px}
+.pn-photo{width:104px;height:104px;border-radius:50%;margin:0 auto 10px;border:3px solid var(--surface);box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--other)) 55%,transparent);background:color-mix(in srgb,var(--c,var(--other)) 18%,var(--surface));display:grid;place-items:center;font-family:var(--f-display);font-size:38px;color:var(--c,var(--other));font-weight:700;overflow:hidden;position:relative;padding:0}
+.pn-photo img{width:100%;height:100%;object-fit:cover}
+.pn-photo.dead img{filter:grayscale(.85)}
+.pn-photo .cam{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.5);color:#fff;font-size:12px;padding:3px 0;opacity:0;transition:opacity .2s;font-family:var(--f-body)}
+.pn-photo:hover .cam,.pn-photo:focus-visible .cam{opacity:1}
+.pn-name{font-family:var(--f-display);font-size:26px;font-weight:900;line-height:1.15}
+.pn-sub{color:var(--muted);font-size:14px;margin-top:3px}
+.sec{margin-top:18px}
+.sec h3{font-size:12.5px;color:var(--muted);letter-spacing:.3px;margin-bottom:8px;font-weight:600}
+.addgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.addgrid .btn{justify-content:flex-start;padding:9px 11px}
+.addgrid .btn .ic{color:var(--accent)}
+.addgrid .btn.kids{grid-column:1/-1}
+.fact{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.fact:last-child{border-bottom:0}
+.fact .ic{margin-top:2px;color:var(--accent)}
+.fact .k{font-size:12.5px;color:var(--muted)}
+.fact .v{font-weight:500}
+.fact .v small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.rel button{border:1px solid var(--line);background:var(--surface2);border-radius:20px;padding:4px 11px;font-size:13.5px}
+.rel button:hover{border-color:var(--accent);color:var(--accent)}
+.rel .lab{font-size:12.5px;color:var(--muted);width:100%;margin-top:4px}
+.notes{white-space:pre-wrap;background:var(--surface2);border-radius:12px;padding:10px 12px;font-size:14px}
+.pn-actions{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--surface)}
+.pn-actions .btn{flex:1}
+
+/* welcome */
+.welcome{position:absolute;inset:0;display:grid;place-items:center;z-index:15;padding:20px;pointer-events:none}
+.welcome .box{pointer-events:auto;max-height:calc(100vh - 100px);overflow:auto;width:min(480px,100%);background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-lg);padding:28px;display:flex;flex-direction:column;gap:16px}
+.welcome h1{font-family:var(--f-display);font-size:34px;font-weight:900;line-height:1.1}
+.welcome p{margin:0;color:var(--muted)}
+.welcome .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(10,18,26,.5);backdrop-filter:blur(3px);z-index:100;display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .2s}
+.overlay.in{opacity:1}
+.modal{background:var(--surface);border-radius:22px;box-shadow:var(--shadow-lg);width:min(520px,100%);max-height:calc(100% - 8px);display:flex;flex-direction:column;overflow:hidden;transform:translateY(10px);transition:transform .25s}
+.overlay.in .modal{transform:none}
+.modal.wide{width:min(640px,100%)}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px 6px}
+.mh h2{font-family:var(--f-display);font-size:25px;font-weight:900}
+.mb{padding:10px 22px 18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.mf{display:flex;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:var(--surface2);align-items:center}
+.mf .grow{flex:1}
+.pf-top{display:flex;gap:16px;align-items:center}
+.pf-names{display:grid;gap:10px;flex:1;min-width:0}
+.avatar-pick{width:104px;height:104px;border-radius:50%;border:2px dashed var(--link);background:var(--surface2);display:grid;place-items:center;overflow:hidden;flex:none;padding:0;color:var(--muted);font-size:12px;text-align:center;position:relative}
+.avatar-pick:hover,.avatar-pick.drag{border-color:var(--accent);color:var(--accent)}
+.avatar-pick img{width:100%;height:100%;object-fit:cover}
+.avatar-pick .inner{display:grid;gap:3px;justify-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+[hidden]{display:none!important}
+.dmode{display:grid;gap:6px}
+.seg.sm{align-self:start;width:max-content}
+.seg.sm label{padding:3px 14px;font-size:13px}
+.hrow{display:grid;grid-template-columns:70px 1fr 100px;gap:6px}
+.hrow select,.hrow input{padding:8px 8px!important}
+.rm-photo{font-size:12.5px;color:var(--danger);background:none;border:0;padding:4px 0;text-align:center}
+
+/* reminders */
+.rem{display:flex;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.rem .em{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.t-birth .em,.t-birth.chip{background:var(--accent-soft);color:var(--accent)}
+.t-death .em,.t-death.chip{background:var(--plum-soft);color:var(--plum)}
+.t-marriage .em,.t-marriage.chip{background:var(--gold-soft);color:var(--gold)}
+.rem .tt{font-weight:600}
+.rem .ss{font-size:13px;color:var(--muted)}
+.rem .when{margin-inline-start:auto;font-size:12.5px;font-weight:700;text-align:end;white-space:nowrap}
+.rem .when.today{color:var(--gold)}
+.stack{display:flex;flex-direction:column;gap:9px}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;border:1px dashed var(--line);border-radius:14px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chipbtn{border:1px solid var(--line);background:var(--surface2);border-radius:20px;padding:6px 13px;font-size:14px}
+.chipbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.setrow{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.setrow:last-child{border:0}
+.setrow p{margin:0;font-size:13px;color:var(--muted)}
+textarea.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;min-height:90px;direction:ltr;text-align:left}
+
+/* calendar */
+#viewCal{overflow:auto}
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px;max-width:1360px;margin:0 auto;align-items:start}
+.calbox{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.calhead{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.calhead h2{font-family:var(--f-display);font-size:28px;font-weight:900;line-height:1.1}
+.calhead .heb{color:var(--muted);font-size:14px}
+.dows,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dows div{padding:8px 4px;text-align:center;font-size:13px;color:var(--muted);font-weight:600;background:var(--surface2);border-bottom:1px solid var(--line)}
+.cell{min-height:104px;border-inline-start:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--surface);text-align:start;border-top:0;border-inline-end:0;border-radius:0;min-width:0}
+.cell:nth-child(7n+1){border-inline-start:0}
+.cell:hover{background:var(--surface2)}
+.cell.out{background:var(--surface2);color:var(--muted)}
+.cell.out .dn{opacity:.55}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.cell .top{display:flex;justify-content:space-between;align-items:center}
+.dn{font-weight:600;font-variant-numeric:tabular-nums;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.cell.today .dn{background:var(--accent);color:var(--accent-ink)}
+.hd{font-size:11.5px;color:var(--muted)}
+.chip{display:flex;align-items:center;gap:4px;font-size:12px;border-radius:7px;padding:2px 6px;border:0;text-align:start;min-width:0;width:100%}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more{font-size:11.5px;color:var(--muted);padding:0 4px}
+.side{display:flex;flex-direction:column;gap:18px}
+.card2{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.card2 h3{font-family:var(--f-display);font-size:19px;font-weight:700;margin-bottom:3px}
+.card2 .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.agday{font-size:12.5px;font-weight:700;color:var(--muted);margin:10px 0 6px}
+.agday:first-child{margin-top:0}
+.rem.compact{padding:8px 10px}
+.rem.compact .em{width:34px;height:34px;border-radius:10px}
+.rem[data-goto]{cursor:pointer}
+.rem[data-goto]:hover{border-color:var(--accent)}
+
+/* toast */
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:200;align-items:center;width:max-content;max-width:calc(100% - 32px)}
+.toast{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:13px;box-shadow:var(--shadow-lg);display:flex;gap:14px;align-items:center;animation:pop .3s both}
+.toast button{background:none;border:0;color:var(--accent);font-weight:700;padding:0;filter:brightness(1.3)}
+
+@media (max-width:900px){
+  .calwrap{grid-template-columns:1fr}
+  .searchbox{display:none}
+  .sync span{display:none}
+}
+@media (max-width:640px){
+  header.top{padding:0 10px;gap:8px}
+  .brand span.t{display:none}
+  .tab span{display:none}
+  .tab{padding:7px 12px}
+  #panel{left:8px;right:8px;width:auto;top:auto;bottom:8px;height:62%;transform:translateY(120%)}
+  #panel.open{transform:none}
+  .legend{display:none}
+  .cell{min-height:64px;padding:3px}
+  .chip{padding:2px;justify-content:center}
+  .chip span{display:none}
+  .hd{display:none}
+  .calwrap{padding:10px}
+  .g2{grid-template-columns:1fr}
+  .welcome .row{grid-template-columns:1fr}
+}
+.dn{width:auto;min-width:28px;padding:0 8px;border-radius:14px;display:flex;gap:5px;align-items:baseline;justify-content:center;font-family:var(--f-display);font-size:17px;font-weight:700}
+.dn em{font-style:normal;font-size:11.5px;font-weight:500;font-family:var(--f-body);opacity:.85}
+.hd{font-size:12px}
+.calhead h2{font-size:30px}
+/* colour pass */
+header.top{background:linear-gradient(110deg,#0B5E63 0%,#1D5FA6 52%,#7A4FA3 100%);color:#fff;border-bottom:0;box-shadow:0 4px 18px rgba(20,33,60,.28)}
+.brand .mark{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.tabs{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
+header.top .tab{color:rgba(255,255,255,.9)}
+header.top .tab[aria-selected="true"]{color:#14212C;background:#fff}
+header.top .icon-btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);color:#fff}
+header.top .icon-btn:hover{background:rgba(255,255,255,.28)}
+header.top .searchbox input{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.32);color:#fff}
+header.top .searchbox input::placeholder{color:rgba(255,255,255,.8)}
+header.top .searchbox .ic{color:#fff}
+header.top .sync{color:rgba(255,255,255,.9)}
+header.top .sync i{background:rgba(255,255,255,.55)}
+header.top .sync.ok i{background:#7CF2C2}
+.results{color:var(--ink)}
+.badge-n{background:#E3A23B;box-shadow:0 0 0 2px #fff}
+#viewport::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 520px at 12% 0%,rgba(29,95,166,.13),transparent 70%),radial-gradient(900px 600px at 95% 100%,rgba(194,69,122,.12),transparent 70%),radial-gradient(700px 500px at 60% 50%,rgba(14,138,126,.07),transparent 70%)}
+.band{position:absolute;left:0;border-radius:30px;background:linear-gradient(90deg,hsl(var(--h) 70% 52%/0),hsl(var(--h) 70% 52%/.13) 14%,hsl(var(--h) 70% 52%/.13) 86%,hsl(var(--h) 70% 52%/0));pointer-events:none}
+.glabel{color:hsl(var(--h) 62% 40%);background:hsl(var(--h) 75% 50%/.16);padding:0 14px;border-radius:15px;font-weight:700;font-size:14px;font-family:var(--f-body)}
+.glabel::before{display:none}
+:root[data-theme="dark"] .glabel{color:hsl(var(--h) 80% 72%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .glabel{color:hsl(var(--h) 80% 72%)}}
+.card{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,var(--surface)),var(--surface) 62%)}
+.card::before{width:7px;top:10px;bottom:10px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 45%,#E3A23B))}
+.card.g-m{--c:#3B7BC4}.card.g-f{--c:#CC4B7C}.card.g-o{--c:#8A6FCB}
+.ph{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,var(--surface)),color-mix(in srgb,var(--c) 10%,var(--surface)));border-width:3px}
+.tag{background:linear-gradient(135deg,#E3A23B,#CC4B7C);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.add{color:#fff;border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.add.t{background:#7A4FA3}.add.b{background:#0E8A7E}.add.r{background:#2E6FB8}.add.l{background:#C2457A}
+.add.bm{bottom:-15px;left:calc(50% + 19px);background:#0B6B62}.add.bm::after{top:34px}
+#links path{stroke:color-mix(in srgb,var(--link) 80%,#1D5FA6);stroke-width:2.2}
+.legend b{color:var(--accent);font-size:16px}
+.btn.primary{background:linear-gradient(135deg,#0E8A7E,#1D5FA6);border-color:transparent;color:#fff}
+.chipbtn[aria-pressed="true"]{background:linear-gradient(135deg,#0E8A7E,#1D5FA6);border-color:transparent;color:#fff}
+.seg label:has(input:checked){background:linear-gradient(135deg,#0E8A7E,#1D5FA6);color:#fff}
+.pn-head{background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--other)) 30%,var(--surface)),var(--surface))}
+.addgrid .btn:nth-child(1) .ic{color:#7A4FA3}.addgrid .btn:nth-child(2) .ic{color:#0E8A7E}.addgrid .btn:nth-child(3) .ic{color:#2E6FB8}.addgrid .btn:nth-child(4) .ic{color:#C2457A}
+.mh h2{background:linear-gradient(110deg,var(--accent),var(--plum));-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome .box{border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,#0E8A7E,#1D5FA6,#C2457A,#E3A23B) border-box}
+.welcome h1{background:linear-gradient(110deg,#0E8A7E,#1D5FA6 50%,#C2457A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.calhead{background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),color-mix(in srgb,var(--plum) 16%,var(--surface)))}
+.cell.today .dn{background:linear-gradient(135deg,#0E8A7E,#1D5FA6);color:#fff}
+.cell:nth-child(7n){background:color-mix(in srgb,var(--gold) 8%,var(--surface))}
+.dows div:nth-child(7){color:var(--gold)}
+.card2{border-top:4px solid var(--accent)}
+.card2+.card2{border-top-color:var(--gold)}
+.rem.t-birth{border-inline-start:4px solid var(--accent)}.rem.t-death{border-inline-start:4px solid var(--plum)}.rem.t-marriage{border-inline-start:4px solid var(--gold)}
+.chip{font-weight:500}
+/* tree redesign */
+.card{width:214px;height:100px;padding:0 18px 0 12px;border-radius:22px;gap:13px}
+.card::before{top:13px;bottom:13px;width:6px}
+.ph{width:70px;height:70px;border:3px solid transparent;font-size:24px;background:linear-gradient(color-mix(in srgb,var(--c) 16%,var(--surface)),color-mix(in srgb,var(--c) 16%,var(--surface))) padding-box,conic-gradient(from 210deg,var(--c),#E3A23B,var(--c)) border-box}
+.nm{font-family:var(--f-display);font-size:18px;font-weight:700;line-height:1.12}
+.dt{font-size:13px;margin-top:4px}
+.ag{font-size:12px;font-weight:600;color:var(--c);margin-top:2px}
+.rip{position:absolute;left:13px;bottom:10px;color:var(--muted);opacity:.75;display:flex}
+.card.sel{transform:translateY(-3px) scale(1.03)}
+.card.enter{animation-fill-mode:backwards}
+.tag{top:-11px;right:18px;padding:2px 11px;font-size:12px}
+#links path{stroke-width:2.8}
+#links .ln{stroke:var(--link)}
+#links .s-p{stroke:var(--male)}
+#links .s-m{stroke:var(--female)}
+#links .s-d{stroke:var(--accent)}
+#links .ln,#links .sp,#links .orn{transition:opacity .35s}
+#links .orn circle{fill:var(--gold);stroke:var(--surface);stroke-width:2.5}
+#links .orn path{fill:#fff;stroke:none}
+#links.hasSel .ln:not(.lit),#links.hasSel .sp:not(.lit),#links.hasSel .orn:not(.lit){opacity:.13}
+#links.hasSel .ln.lit{stroke-width:3.6}
+#nodes .card{transition:box-shadow .2s,transform .2s,border-color .2s,opacity .35s,filter .35s}
+#nodes.hasSel .card.dimmed{opacity:.33;filter:saturate(.5)}
+#links.draw .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.2s .3s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.minimap{position:absolute;right:76px;bottom:16px;width:210px;height:132px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);z-index:10;padding:6px;cursor:crosshair;touch-action:none}
+.minimap svg{width:100%;height:100%;display:block}
+@media (max-width:760px){.minimap{display:none!important}}
+/* family game */
+.lnk{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.feed{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.feed small{color:var(--muted);margin-inline-start:4px}
+.feed.log{max-height:240px;overflow:auto;padding:2px}
+body.gm .add,body.gm .legend{display:none!important}
+body.gm .sec:has(.addgrid),body.gm .pn-actions.normal{display:none}
+.card.slot{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 8%,var(--surface));box-shadow:none;animation:pulse 2.6s ease-in-out infinite}
+.card.slot .ph{background:var(--c);color:#fff;border-color:transparent}
+.card.slot .nm{color:var(--c)}
+.card.slot:hover{background:color-mix(in srgb,var(--c) 16%,var(--surface))}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 40%,transparent)}50%{box-shadow:0 0 0 9px transparent}}
+.who{position:absolute;top:-9px;left:12px;background:hsl(var(--h) 65% 42%);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:1px 9px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gbar{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:12;display:flex;gap:16px;align-items:center;background:linear-gradient(110deg,#0E8A7E,#1D5FA6 55%,#7A4FA3);color:#fff;padding:9px 20px;border-radius:16px;box-shadow:var(--shadow-lg);white-space:nowrap}
+.gbar b{font-family:var(--f-display);font-size:19px}
+.gbar .st{background:rgba(255,255,255,.22);border-radius:9px;padding:1px 9px;font-size:13px;font-weight:600}
+.gbar .cd{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;direction:ltr}
+.board{position:absolute;right:16px;top:14px;width:276px;max-height:calc(100% - 232px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);z-index:12;padding:16px;display:flex;flex-direction:column;gap:10px}
+.board .bt{font-family:var(--f-display);font-size:21px;display:flex;gap:8px;align-items:center;color:var(--gold)}
+.bnote{margin:0;font-size:13px;color:var(--muted)}
+.prow{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:11px;background:linear-gradient(to left,hsl(var(--h) 70% 50%/.24) var(--w),var(--surface2) var(--w))}
+.prow.me{outline:2px solid var(--accent)}
+.prow .rk{width:18px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.prow .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.prow b{font-variant-numeric:tabular-nums;font-size:16px}
+.prow[data-act]{cursor:pointer}
+.prow.view{box-shadow:0 0 0 2px var(--gold)}
+.prow small{font-size:12px;color:var(--muted);white-space:nowrap}
+.win{display:flex;gap:10px;align-items:center;background:var(--gold-soft);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;color:var(--ink)}
+.win .ic{color:var(--gold);flex:none}
+@media (max-width:640px){.board{width:auto;left:12px;right:12px;top:64px;max-height:30%}.gbar{left:12px;right:12px;transform:none;top:10px;gap:10px;padding:7px 12px;justify-content:space-between}.gbar b{font-size:16px}}
+.modal>form{display:flex;flex-direction:column;min-height:0}
+/* forms that fit the screen without scrolling */
+.modal.fit{max-height:none}
+.modal.fit .mh{padding:12px 20px 2px}
+.modal.fit .mh h2{font-size:22px}
+.modal.fit .mb{padding:8px 20px 10px;gap:8px}
+.modal.fit .mf{padding:9px 20px}
+.modal.fit .field{gap:3px}
+.modal.fit .field input[type=text],.modal.fit .field input[type=number],.modal.fit .field select,.modal.fit .field textarea{padding:6px 10px}
+.modal.fit .seg label{padding:6px}
+.modal.fit .seg.sm label{padding:2px 12px}
+.modal.fit .dmode{gap:4px}
+.modal.fit .hint{min-height:16px}
+.modal.fit .avatar-pick{width:88px;height:88px}
+.modal.fit .field textarea{min-height:44px;height:44px}
+@media (min-width:641px){
+  .modal.fit.two{width:min(820px,100%)}
+  .modal.fit.two .mb{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-items:center;align-content:start}
+  .modal.fit.two .mb>.g2,.modal.fit.two .mb>.span{grid-column:1/-1}
+  .modal.fit.two .mb>.g2{align-items:start}
+}
+/* sharing */
+#btnShare{position:relative}
+#shBody .lnk .acts{display:flex;gap:6px;flex:none}
+#shBody .lnk>span:first-child{min-width:0;overflow-wrap:anywhere}
+#shBody .lnk.off b{text-decoration:line-through;opacity:.6}
+body.guest #btnShare,body.guest #btnSet,body.guest #tabGame{display:none}
+body.ro .add,body.ro .sec:has(.addgrid),body.ro .pn-actions.normal,body.ro .pn-photo .cam{display:none!important}
+/* nephews quiz */
+.quiz{position:fixed;inset:0;z-index:45;overflow:auto;background:var(--bg);padding:20px 14px}
+.quiz[hidden]{display:none}
+.qwrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.qwrap p{margin:0}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qtop h1{display:flex;gap:10px;align-items:center;font-family:var(--f-display);font-size:28px;color:var(--accent)}
+.qbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:block}
+.qbox .lnk{padding:6px 0}
+.qbox.own{border:2px solid var(--accent)}
+.qbox summary{cursor:pointer;font-weight:700}
+.qbox summary small{color:var(--muted);font-weight:500}
+.qlist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.qkid{display:grid;grid-template-columns:1.2fr .8fr 1.1fr 1fr auto;gap:6px}
+.qkid input,.qkid select,#qUrl{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:7px 9px;min-width:0;width:100%}
+.qkid input.bad{border-color:var(--danger)}
+#qUrl{min-height:90px}
+@media (max-width:640px){.qkid{grid-template-columns:1fr 1fr auto}.qkid input[data-f=first]{grid-column:1/-1}.qkid{border-bottom:1px solid var(--line);padding-bottom:8px}}
+.qsave{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.qtruth{margin:10px 0;padding:8px 10px;border-radius:10px;background:var(--accent-soft)}
+.qguess{padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.qguess span{display:inline-block;margin-inline-end:10px}
+.qguess .yes{color:var(--accent);font-weight:600}.qguess .no{color:var(--danger)}
+.rkid{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rchip{background:var(--accent-soft);border-radius:10px;padding:3px 9px}
+.rchip small{color:var(--muted)}
+.rchip button{border:0;background:none;color:var(--danger);font-weight:700;padding:0 4px}
+.radd{display:flex;gap:4px}
+.radd input,.radd select{border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:4px 8px;width:120px}
+.rnew{margin-top:10px}
+/* home page */
+.brand{cursor:pointer}
+.home{position:fixed;inset:0;z-index:40;overflow:auto;display:flex;padding:28px 18px;background:radial-gradient(800px 500px at 10% 0%,rgba(227,162,59,.35),transparent 70%),radial-gradient(900px 600px at 100% 100%,rgba(194,69,122,.45),transparent 70%),linear-gradient(135deg,#0B5E63 0%,#1D5FA6 55%,#5B3F8C 100%)}
+.home[hidden]{display:none}
+.hero{margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;color:#fff;width:min(720px,100%)}
+.hero svg.art{width:min(340px,80%);height:auto}
+.hero h1{font-family:var(--f-display);font-weight:900;font-size:clamp(54px,12vw,96px);line-height:1}
+.hero .lead{margin:0;font-size:clamp(16px,3.4vw,20px);max-width:520px;text-wrap:balance;color:rgba(255,255,255,.92)}
+.hero .big{display:flex;align-items:center;gap:12px;border:0;border-radius:999px;background:#fff;color:#0B5E63;font-family:var(--f-display);font-weight:900;font-size:clamp(22px,5vw,28px);padding:18px 40px;margin-top:8px;box-shadow:0 14px 40px rgba(0,0,0,.3);transition:transform .18s,box-shadow .18s;max-width:100%}
+.hero .big:hover{transform:translateY(-3px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.hero .link{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 18px;font-weight:500}
+.hero .link:hover{background:rgba(255,255,255,.26)}
+.hero .feats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:14px;font-size:14px;color:rgba(255,255,255,.85)}
+.hero .feats span{display:flex;gap:7px;align-items:center}
+.home .welcome{position:static;margin:auto;padding:0;width:100%}
+.home .welcome .box{max-height:none;overflow:visible}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand" data-act="home" role="button" tabindex="0" title="לעמוד הראשי"><div class="mark" id="brandMark"></div><span class="t">שורשים</span></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="tree" aria-selected="true" id="tabTree"></button>
+    <button class="tab" role="tab" data-tab="calendar" aria-selected="false" id="tabCal"></button>
+    <button class="tab" role="tab" data-tab="game" aria-selected="false" id="tabGame"></button>
+  </div>
+  <div class="spacer"></div>
+  <div class="searchbox">
+    <input id="search" type="text" placeholder="חיפוש אדם בעץ" autocomplete="off" aria-label="חיפוש אדם בעץ">
+    <div class="results" id="results"></div>
+  </div>
+  <div class="sync" id="sync"><i></i><span>נשמר במכשיר</span></div>
+  <button class="icon-btn" id="btnShare" aria-label="שיתוף האילן" title="שיתוף האילן"></button>
+  <button class="icon-btn" id="btnBell" aria-label="תזכורות" title="תזכורות"></button>
+  <button class="icon-btn" id="btnSet" aria-label="הגדרות" title="הגדרות"></button>
+</header>
+
+<main>
+  <section class="view on" id="viewTree" aria-label="עץ משפחתי">
+    <div id="viewport">
+      <div id="world"><svg id="links" width="10" height="10"></svg><div id="nodes"></div></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="demoBar" class="demo-bar" hidden></div>
+    <div id="gameui" hidden><div id="gbar" class="gbar"></div><aside id="board" class="board" aria-label="לוח ניקוד"></aside></div>
+    <div class="zoomctl">
+      <button class="icon-btn" data-act="zoom-in" aria-label="הגדל" title="הגדל"></button>
+      <button class="icon-btn" data-act="zoom-out" aria-label="הקטן" title="הקטן"></button>
+      <button class="icon-btn" data-act="fit" aria-label="הצג את כל העץ" title="הצג את כל העץ"></button>
+      <button class="icon-btn" data-act="me" aria-label="חזור אליי" title="חזור אליי"></button>
+    </div>
+    <div class="minimap" id="minimap" aria-label="מפת העץ"></div>
+    <aside id="panel" aria-label="פרטי אדם"></aside>
+    <div id="welcome"></div>
+  </section>
+  <section class="view" id="viewCal" aria-label="לוח שנה"></section>
+</main>
+<div id="home" class="home" hidden></div>
+<div id="quiz" class="quiz" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(()=>{'use strict';
+// עותק של העמוד לפני שמשהו צויר, בשביל "שמור אפליקציה עם הנתונים"
+const PRISTINE=document.documentElement.cloneNode(true);
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'p'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+const IC={
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',
+ edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+ trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
+ cake:'<path d="M4 21h16M5 21v-7a1 1 0 011-1h12a1 1 0 011 1v7M5 17c2 1.5 3.5 1.5 5 0s3.5-1.5 5 0 2.5 1.2 4 0M12 13V9M12 6.5v.01"/>',
+ flame:'<path d="M12 3c.5 3.5 5 5.5 5 10.5a5 5 0 01-10 0c0-2 1-3.5 2-4.5.2 1.8 1 2.8 2 3 .3-3-.5-5.5 1-9z"/>',
+ ring:'<circle cx="12" cy="15" r="5.5"/><path d="M9 5l1.5-2h3L15 5l-3 3z"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ target:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+ fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
+ up:'<path d="M12 19V5M5 12l7-7 7 7"/>',down:'<path d="M12 5v14M5 12l7 7 7-7"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.5a3 3 0 010 5.5M18 14.5c1.7.8 3 2.6 3 5.5"/>',
+ heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',
+ tree:'<path d="M12 21V11M12 11c-3 0-5-2-5-5M12 11c3 0 5-2 5-5M12 16c-2.5 0-4.5-1.5-4.5-4M12 16c2.5 0 4.5-1.5 4.5-4"/>',
+ pin:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ note:'<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>',left:'<path d="M15 18l-6-6 6-6"/>',right:'<path d="M9 18l6-6-6-6"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'
+};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const safeImg=u=>typeof u==='string'&&(/^data:image\/(jpeg|png|webp|gif);base64,/.test(u)||/^\/_blob\//.test(u)||/^blob:/.test(u))?u:'';
+
+/* ---------- dates ---------- */
+const todayD=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const mkDate=(y,m,d)=>new Date(y,m-1,d,12);
+const isLeap=y=>(y%4===0&&y%100!==0)||y%400===0;
+function parseD(s){const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(s||'');return m?{y:+m[1],m:m[2]?+m[2]:0,d:m[3]?+m[3]:0}:null}
+function parseInput(t){
+  t=(t||'').trim(); if(!t) return {ok:true,v:''};
+  const a=t.split(/[\/.\-\s]+/).filter(Boolean).map(Number);
+  if(a.some(n=>!Number.isInteger(n))) return {ok:false};
+  let y,m=0,d=0;
+  if(a.length===1){y=a[0]}
+  else if(a.length===2){[m,y]=a}
+  else if(a.length===3){ if(a[0]>31){[y,m,d]=a} else {[d,m,y]=a} }
+  else return {ok:false};
+  if(y<1000||y>2200) return {ok:false};
+  if(a.length>1&&(m<1||m>12)) return {ok:false};
+  if(d){const t2=mkDate(y,m,d); if(t2.getMonth()+1!==m||t2.getDate()!==d) return {ok:false}}
+  return {ok:true,v:`${y}`+(m?`-${pad(m)}`:'')+(d?`-${pad(d)}`:'')};
+}
+function toInput(s){const p=parseD(s);if(!p)return'';return p.d?`${pad(p.d)}/${pad(p.m)}/${p.y}`:p.m?`${pad(p.m)}/${p.y}`:`${p.y}`}
+function fmtDate(s){const p=parseD(s);if(!p)return'';
+  if(p.d) return mkDate(p.y,p.m,p.d).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+  if(p.m) return mkDate(p.y,p.m,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+  return String(p.y)}
+const hfFull=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'});
+const hfDay=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric'});
+const hfMonth=new Intl.DateTimeFormat('he-u-ca-hebrew',{month:'long',year:'numeric'});
+const hfEn=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'});
+const hebCache=new Map();
+function hebInfo(date){
+  const k=date.getFullYear()*10000+(date.getMonth()+1)*100+date.getDate();
+  if(hebCache.has(k)) return hebCache.get(k);
+  let r=null;
+  try{const o={};hfEn.formatToParts(date).forEach(p=>{o[p.type]=p.value});
+    const y=parseInt(o.year,10),d=parseInt(o.day,10);
+    if(y>3000&&d&&o.month) r={y,d,m:o.month};
+  }catch{}
+  hebCache.set(k,r);return r;
+}
+const hebText=s=>{const p=parseD(s);if(!p||!p.d)return'';return hebFmt(mkDate(p.y,p.m,p.d))};
+function monthMatch(evM,dayM){
+  if(dayM==='Adar') return evM.startsWith('Adar');
+  if(dayM==='Adar II') return evM==='Adar'||evM==='Adar II';
+  return evM===dayM;
+}
+function ageAt(birth,ref){
+  const b=parseD(birth);if(!b)return null;
+  let a=ref.getFullYear()-b.y;
+  if(b.m&&(ref.getMonth()+1<b.m||(ref.getMonth()+1===b.m&&b.d&&ref.getDate()<b.d)))a--;
+  return a;
+}
+function ageOf(p){
+  if(p.dead){const d=parseD(p.death);if(!d||!parseD(p.birth))return null;return ageAt(p.birth,mkDate(d.y,d.m||12,d.d||28))}
+  return ageAt(p.birth,todayD());
+}
+
+/* ---------- state ---------- */
+const LS='shorashim.v1';
+const DEF_SET={cal:'heb',entry:'heb',offsets:[0,1,7],types:{birth:true,death:true,marriage:true},seen:{},snooze:0};
+let S={people:{},rootId:null,settings:JSON.parse(JSON.stringify(DEF_SET)),savedAt:0,demo:false};
+let sel=null,tab='tree',known=new Set(),EV=[];
+let undoSnap=null,gameMode=false,real=null;
+
+function normalize(d){
+  const out={people:{},rootId:d.rootId||null,settings:Object.assign(JSON.parse(JSON.stringify(DEF_SET)),d.settings||{}),savedAt:d.savedAt||0,demo:false,name:String(d.name||'').slice(0,60),isMe:d.isMe!==false,share:d.share&&/^[\w-]{1,60}$/.test(d.share.id||'')?{id:d.share.id}:null};
+  out.settings.types=Object.assign({birth:true,death:true,marriage:true},out.settings.types||{});
+  Object.values(d.people||{}).forEach(p=>{ if(!p||!p.id)return;
+    out.people[p.id]=Object.assign({first:'',last:'',gender:'o',birth:'',death:'',dead:false,place:'',marriage:'',notes:'',photo:'',mute:false,unknown:false},p,{parents:(p.parents||[]).slice(0,2),spouses:p.spouses||[]});});
+  Object.values(out.people).forEach(p=>{p.parents=p.parents.filter(x=>out.people[x]);p.spouses=p.spouses.filter(x=>out.people[x]&&x!==p.id)});
+  if(!out.people[out.rootId]) out.rootId=Object.keys(out.people)[0]||null;
+  return out;
+}
+function loadLocal(){try{const r=localStorage.getItem(LS);if(r)S=normalize(JSON.parse(r))}catch{}}
+const payload=()=>JSON.parse(JSON.stringify({people:S.people,rootId:S.rootId,settings:S.settings,savedAt:S.savedAt,name:S.name||'',isMe:S.isMe!==false,share:S.share||null}));
+let dbRef=null,saveT=null;
+function setSync(ok,txt){const e=$('#sync');e.classList.toggle('ok',ok);$('span',e).textContent=txt}
+function persist(){
+  if(S.demo||gameMode)return;
+  // אורח: שום דבר לא נשמר במכשיר שלו, רק נשלח לאילן המשותף
+  if(SH.guest){clearTimeout(saveT);saveT=setTimeout(sync,450);return}
+  S.savedAt=Date.now();
+  clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    try{localStorage.setItem(LS,JSON.stringify(payload()))}catch{}
+    if(dbRef){try{await dbRef.set(payload());setSync(true,'נשמר בענן')}catch(e){setSync(false,'נשמר במכשיר')}}
+    else setSync(false,'נשמר במכשיר');
+    sync();
+  },450);
+}
+async function initCloud(){
+  try{
+    if(!window.claude||!window.claude.use){initStandalone();return}
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id(); if(!id)return;
+    G.db=db;G.id=id;gameBoot();
+    dbRef=db.doc('data/users/'+id+'/app/tree');
+    const snap=await Promise.race([dbRef.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
+    let data=null;
+    if(snap){data=typeof snap.data==='function'?snap.data():(snap.data!==undefined?snap.data:snap); if(snap.exists===false)data=null;}
+    if(data&&data.people&&Object.keys(data.people).length){
+      if((data.savedAt||0)>(S.savedAt||0)&&!S.demo&&!gameMode){S=normalize(data);try{localStorage.setItem(LS,JSON.stringify(payload()))}catch{};renderAll();setSync(true,'נשמר בענן');checkReminders(true);return}
+    }
+    if(Object.keys(S.people).length&&!S.demo){await dbRef.set(payload())}
+    setSync(true,'נשמר בענן');
+  }catch(e){dbRef=null;console.warn('cloud unavailable',e)}
+}
+
+/* ---------- people helpers ---------- */
+const P=()=>S.people;
+const PH_NAME={parent:['אבא','אמא','הורה'],spouse:['בעל','אישה','בן/בת זוג'],child:['בן','בת','ילד/ה']};
+const fullName=p=>p.unknown?(PH_NAME[p.ph]?gw(p,...PH_NAME[p.ph]):'הורה לא ידוע'):(`${p.first||''} ${p.last||''}`.trim()||'ללא שם');
+const initials=p=>p.unknown?'?':((p.first||'').trim()[0]||'')+((p.last||'').trim()[0]||'')||'•';
+const gw=(p,m,f,o)=>p.gender==='m'?m:p.gender==='f'?f:o;
+const childrenOf=id=>Object.values(P()).filter(c=>c.parents.includes(id));
+const siblingsOf=id=>{const me=P()[id];return Object.values(P()).filter(o=>o.id!==id&&o.parents.some(x=>me.parents.includes(x)))};
+const yr=s=>{const p=parseD(s);return p?p.y:null};
+function yearTxt(s){
+  const q=parseD(s);if(!q)return null;
+  if(S.settings.entry==='greg')return String(q.y);
+  const h=hebInfo(mkDate(q.y,q.m||7,q.d||1));
+  return h?numToGem(h.y%1000):String(q.y);
+}
+function lifeLine(p){
+  if(p.unknown)return'כרטיס ריק למילוי';
+  const b=yearTxt(p.birth),d=yearTxt(p.death);
+  if(p.dead)return`${b||'?'} – ${d||'?'}`;
+  return b?`נולד/ה ${b}`.replace('נולד/ה',gw(p,'נולד','נולדה','נולד/ה')):'תאריך לא ידוע';
+}
+
+/* ---------- relatives ---------- */
+function link2(a,b){if(!a.spouses.includes(b.id))a.spouses.push(b.id);if(!b.spouses.includes(a.id))b.spouses.push(a.id)}
+function newPerson(d){return Object.assign({id:uid(),first:'',last:'',gender:'o',birth:'',death:'',dead:false,place:'',marriage:'',notes:'',photo:'',mute:false,unknown:false,parents:[],spouses:[]},d)}
+function addRelative(kind,baseId,data,extra={}){
+  const base=P()[baseId],p=newPerson(data);P()[p.id]=p;
+  if(kind==='parent'){const other=base.parents[0];base.parents.push(p.id);if(other&&P()[other])link2(p,P()[other])}
+  else if(kind==='child'){p.parents=[baseId];if(extra.other&&P()[extra.other])p.parents.push(extra.other)}
+  else if(kind==='sibling'){ensureParents(base);p.parents=base.parents.slice()}
+  else if(kind==='spouse'){link2(base,p)}
+  return p;
+}
+/* ---------- empty cards ---------- */
+const oppG=g=>g==='m'?'f':g==='f'?'m':'o';
+function emptyCard(ph,gender){const p=newPerson({unknown:true,ph,gender});P()[p.id]=p;return p}
+// משלים לאדם שני כרטיסי הורים. לכרטיס ריק לא נוצרים הורים עד שממלאים אותו.
+function ensureParents(p){
+  if(p.parents.length>=2)return;
+  if(!p.parents.length){const a=emptyCard('parent','m'),b=emptyCard('parent','f');link2(a,b);p.parents=[a.id,b.id];return}
+  const o=P()[p.parents[0]];
+  let s=o.spouses.map(i=>P()[i]).find(x=>x&&x.unknown&&x.id!==p.id);
+  if(!s){s=emptyCard('parent',oppG(o.gender));link2(o,s)}
+  p.parents.push(s.id);
+}
+function addFamily(p,married,kids){
+  if(married&&!p.spouses.length)link2(p,emptyCard('spouse',oppG(p.gender)));
+  for(let i=childrenOf(p.id).length;i<kids;i++){const c=emptyCard('child','o');c.parents=[p.id];if(p.spouses[0])c.parents.push(p.spouses[0])}
+}
+function removePerson(id){
+  const gone=P()[id],par=gone.parents.slice(),sps=gone.spouses.slice(),ch=childrenOf(id).map(c=>c.id);
+  const drop=x=>{Object.values(P()).forEach(p=>{p.parents=p.parents.filter(y=>y!==x);p.spouses=p.spouses.filter(y=>y!==x)});delete P()[x];if(sel===x)sel=null};
+  drop(id);
+  // כרטיסים ריקים שנשארו בלי שום קשר לאדם שנמחק
+  const empty=x=>P()[x]&&P()[x].unknown&&!P()[x].parents.some(y=>!P()[y].unknown);
+  ch.forEach(x=>{if(empty(x)&&!P()[x].parents.length)drop(x)});
+  sps.forEach(x=>{if(empty(x)&&!childrenOf(x).length)drop(x)});
+  par.forEach(x=>{if(empty(x)&&P()[x].ph==='parent'&&!childrenOf(x).length)drop(x)});
+  if(!P()[S.rootId]){const rest=Object.values(P());const r=rest.find(p=>!p.unknown)||rest[0];S.rootId=r?r.id:null}
+}
+const familyFields=(pre,showMarried,kids)=>`${showMarried?`<label class="check"><input type="checkbox" id="${pre}-married"> נשוי/אה (ייפתח כרטיס לבן/בת הזוג)</label>`:''}
+  <div class="field"><label for="${pre}-kids">כמה ילדים? (ייפתח כרטיס לכל ילד)</label><input type="number" id="${pre}-kids" min="0" max="20" value="${kids}"></div>`;
+function readFamily(pre,root=document){const m=$(`#${pre}-married`,root);return [!!(m&&m.checked),Math.max(0,Math.min(20,parseInt($(`#${pre}-kids`,root).value,10)||0))]}
+
+/* ---------- layout ---------- */
+const CW=214,CH=100,SG=46,UG=54,LG=176;
+let L=null;
+function computeLayout(){
+  const people=P(),ids=Object.keys(people);
+  if(!ids.length)return null;
+  const kids={};ids.forEach(i=>kids[i]=[]);
+  ids.forEach(i=>people[i].parents.forEach(pa=>kids[pa]&&kids[pa].push(i)));
+  const gen={};
+  const bfs=(s,g0)=>{const q=[s];gen[s]=g0;while(q.length){const c=q.shift(),g=gen[c];
+    const nb=[];people[c].parents.forEach(x=>nb.push([x,g-1]));kids[c].forEach(x=>nb.push([x,g+1]));people[c].spouses.forEach(x=>nb.push([x,g]));
+    nb.forEach(([x,gg])=>{if(!(x in gen)){gen[x]=gg;q.push(x)}})}};
+  if(people[S.rootId])bfs(S.rootId,0);
+  ids.forEach(i=>{if(!(i in gen))bfs(i,0)});
+  const levels={},unitOf={};let uc=0;
+  const yk=p=>yr(p.birth)||5000;
+  ids.forEach(i=>{ if(unitOf[i])return;
+    const comp=[],seen=new Set([i]),st=[i];
+    while(st.length){const c=st.pop();comp.push(c);people[c].spouses.forEach(s=>{if(gen[s]===gen[c]&&!seen.has(s)){seen.add(s);st.push(s)}})}
+    let order=comp;
+    if(comp.length===2){order=comp.slice().sort((a,b)=>(people[a].gender==='m'?1:0)-(people[b].gender==='m'?1:0))}
+    else if(comp.length>2){const deg=x=>people[x].spouses.filter(s=>seen.has(s)).length;const c0=comp.reduce((a,b)=>deg(b)>deg(a)?b:a);const rest=comp.filter(x=>x!==c0),l=[],r=[];rest.forEach((x,k)=>(k%2?r:l).push(x));order=[...l.reverse(),c0,...r]}
+    const u={id:uc++,members:order,g:gen[i],w:order.length*CW+(order.length-1)*SG,up:new Set(),down:new Set()};
+    order.forEach(m=>unitOf[m]=u);(levels[u.g]=levels[u.g]||[]).push(u);
+  });
+  ids.forEach(i=>people[i].parents.forEach(pa=>{const cu=unitOf[i],pu=unitOf[pa];if(cu&&pu&&cu!==pu){cu.up.add(pu);pu.down.add(cu)}}));
+  const lv=Object.keys(levels).map(Number).sort((a,b)=>a-b);
+  const ukey=u=>Math.min(...u.members.map(m=>yk(people[m])));
+  const reidx=g=>levels[g].forEach((u,i)=>{u.i=i;u.f=(i+.5)/levels[g].length});
+  lv.forEach(g=>{levels[g].sort((a,b)=>ukey(b)-ukey(a));reidx(g)});
+  const mem=p=>{const u=unitOf[p];return u.f+(u.members.indexOf(p)-(u.members.length-1)/2)*(.35/levels[u.g].length)};
+  const sortBary=(g,dir)=>{const arr=levels[g];arr.forEach(u=>{const v=[];u.members.forEach(m=>{(dir==='up'?people[m].parents:kids[m]).forEach(x=>{if(unitOf[x]&&unitOf[x]!==u)v.push(mem(x))})});u.b=v.length?v.reduce((s,n)=>s+n,0)/v.length:u.f});arr.sort((a,b)=>a.b-b.b);reidx(g)};
+  for(let it=0;it<6;it++){
+    for(let a=1;a<lv.length;a++)sortBary(lv[a],'up');
+    for(let a=lv.length-2;a>=0;a--)sortBary(lv[a],'down');
+  }
+  lv.forEach(g=>{let x=0;levels[g].forEach(u=>{u.x=x+u.w/2;x+=u.w+UG});const tot=x-UG;levels[g].forEach(u=>u.x-=tot/2)});
+  const place=(g,dir)=>{
+    const arr=levels[g];
+    const off=p=>{const u=unitOf[p];return (u.members.indexOf(p)-(u.members.length-1)/2)*(CW+SG)};
+    const px=p=>unitOf[p].x+off(p);
+    const nbs=arr.map(u=>{const v=[];u.members.forEach(m=>{
+      if(dir!=='down'){const ps=people[m].parents.filter(x=>unitOf[x]&&unitOf[x]!==u);if(ps.length)v.push(ps.reduce((s,x)=>s+px(x),0)/ps.length-off(m))}
+      if(dir!=='up')kids[m].forEach(c=>{if(unitOf[c]&&unitOf[c]!==u)v.push(px(c)-off(m))})});return v});
+    const d=arr.map((u,i)=>nbs[i].length?nbs[i].reduce((s,n)=>s+n,0)/nbs[i].length:u.x);
+    const c=[];let acc=0;arr.forEach((u,i)=>{if(i>0)acc+=arr[i-1].w/2+u.w/2+UG;c.push(acc)});
+    const blocks=[];
+    arr.forEach((u,i)=>{const w=nbs[i].length||.15;blocks.push({s:w*(d[i]-c[i]),w,n:1});
+      while(blocks.length>1){const b=blocks[blocks.length-1],a=blocks[blocks.length-2];if(a.s/a.w>b.s/b.w){a.s+=b.s;a.w+=b.w;a.n+=b.n;blocks.pop()}else break}});
+    let k=0;blocks.forEach(b=>{const m=b.s/b.w;for(let j=0;j<b.n;j++){arr[k].x=m+c[k];k++}});
+  };
+  for(let it=0;it<8;it++){
+    for(let a=1;a<lv.length;a++)place(lv[a],'up');
+    for(let a=lv.length-2;a>=0;a--)place(lv[a],'down');
+  }
+  lv.forEach(g=>place(g,'both'));
+  const minG=lv[0];
+  let minX=Infinity,maxX=-Infinity;
+  const nodes={};
+  lv.forEach(g=>levels[g].forEach(u=>{const left=u.x-u.w/2;u.members.forEach((m,k)=>{const x=left+k*(CW+SG);nodes[m]={x,y:(g-minG)*(CH+LG),g};minX=Math.min(minX,x);maxX=Math.max(maxX,x+CW)})}));
+  const PADX=70,PADY=60,LABW=190;
+  Object.values(nodes).forEach(n=>{n.x+=PADX-minX;n.y+=PADY});
+  const width=maxX-minX+PADX*2+LABW,height=(lv[lv.length-1]-minG)*(CH+LG)+CH+PADY*2;
+  return {nodes,levels,lv,minG,width,height,gen,unitOf,labX:maxX-minX+PADX+40,kids};
+}
+const genLabel=g=>g===0?(gameMode||S.isMe!==false?'הדור שלי':'דור ההתחלה'):g===-1?'הורים':g===-2?'סבים וסבתות':g===-3?'סבים רבים':g<-3?`${-g} דורות מעליי`:g===1?'ילדים':g===2?'נכדים':g===3?'נינים':`${g} דורות מתחתיי`;
+
+/* ---------- events ---------- */
+function buildEvents(){
+  const evs=[],pairs=new Set();
+  Object.values(P()).forEach(p=>{
+    if(p.unknown||p.mute)return;
+    const mk=(type,d,sp)=>({id:type+p.id,type,p,sp,date:d,g:pad(d.m)+'-'+pad(d.d),h:hebInfo(mkDate(d.y,d.m,d.d))});
+    const b=parseD(p.birth);if(b&&b.m&&b.d)evs.push(mk('birth',b));
+    const d=parseD(p.death);if(p.dead&&d&&d.m&&d.d)evs.push(mk('death',d));
+    const m=parseD(p.marriage);
+    if(m&&m.m&&m.d){const sp=p.spouses.map(i=>P()[i]).find(Boolean);const key=[p.id,sp?sp.id:''].sort().join();if(!pairs.has(key)){pairs.add(key);evs.push(mk('marriage',m,sp))}}
+  });
+  return evs;
+}
+function occOn(date,list){
+  const out=[],mode=S.settings.cal,y=date.getFullYear();
+  const gk=pad(date.getMonth()+1)+'-'+pad(date.getDate());
+  const hi=mode==='greg'?null:hebInfo(date);
+  for(const ev of (list||EV)){
+    if(!S.settings.types[ev.type])continue;
+    if(mode!=='heb'){
+      let hit=ev.g===gk||(ev.g==='02-29'&&gk==='02-28'&&!isLeap(y));
+      if(hit&&y>=ev.date.y)out.push({ev,cal:'g',years:y-ev.date.y,date});
+    }
+    if(mode!=='greg'&&hi&&ev.h){
+      if(ev.h.d===hi.d&&monthMatch(ev.h.m,hi.m)&&hi.y>=ev.h.y)out.push({ev,cal:'h',years:hi.y-ev.h.y,date});
+    }
+  }
+  return out;
+}
+function describe(o){
+  const {ev,years}=o,p=ev.p,nm=fullName(p);
+  if(ev.type==='birth'){
+    const sub=years===0?'יום הלידה':p.dead?`${gw(p,'היה','הייתה','היה/הייתה')} ${gw(p,'בן','בת','בן/בת')} ${years}`:`יום הולדת ${years}`;
+    return {title:nm,sub,icon:'cake'};
+  }
+  if(ev.type==='death'){return {title:nm,sub:years===0?'יום הפטירה':`${years} שנים לפטירה · אזכרה`,icon:'flame'}}
+  const sp=ev.sp&&!ev.sp.unknown?fullName(ev.sp):'';
+  return {title:sp?`${nm} ו${sp}`:nm,sub:years===0?'יום החתונה':`${years} שנים לנישואין`,icon:'ring'};
+}
+const evKey=(o,off)=>`${o.date.getFullYear()}${pad(o.date.getMonth()+1)}${pad(o.date.getDate())}|${o.ev.id}|${o.cal}`;
+function agenda(days){
+  const out=[],t=todayD();
+  for(let i=0;i<=days;i++){const d=addDays(t,i),o=occOn(d);if(o.length)out.push({date:d,i,occ:o})}
+  return out;
+}
+const relDay=i=>i===0?'היום':i===1?'מחר':i===2?'מחרתיים':`בעוד ${i} ימים`;
+const dateShort=d=>d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+function pendingReminders(){
+  const out=[],t=todayD();
+  S.settings.offsets.slice().sort((a,b)=>a-b).forEach(off=>{
+    occOn(addDays(t,off)).forEach(o=>{const k=evKey(o)+'|'+off;if(!S.settings.seen[k])out.push({o,off,k})});
+  });
+  return out;
+}
+
+/* ---------- tree rendering ---------- */
+const vp=$('#viewport'),world=$('#world');
+let view={x:0,y:0,k:1},drawIn=true;
+function renderMini(){
+  const el=$('#minimap');if(!el)return;
+  if(!L){el.style.display='none';return}
+  el.style.display='';
+  const people=P();
+  const rects=Object.keys(L.nodes).map(id=>{const n=L.nodes[id],p=people[id];return `<rect x="${n.x}" y="${n.y}" width="${CW}" height="${CH}" rx="18" fill="var(--${p&&p.gender==='m'?'male':p&&p.gender==='f'?'female':'other'})" opacity="${p&&p.slot?.3:.85}"/>`}).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${L.width} ${L.height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${rects}<rect id="mmView" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="${Math.max(L.width,L.height)/90}"/></svg>`;
+  updateMini();
+}
+function updateMini(){
+  const v=$('#mmView');if(!v||!L)return;const {w,h}=vpSize();
+  v.setAttribute('x',-view.x/view.k);v.setAttribute('y',-view.y/view.k);v.setAttribute('width',w/view.k);v.setAttribute('height',h/view.k);
+}
+function applyLineage(){
+  const nodes=$('#nodes'),links=$('#links');if(!nodes||!links)return;
+  if(!sel||!L||!P()[sel]){nodes.classList.remove('hasSel');links.classList.remove('hasSel');$$('.card.dimmed',nodes).forEach(c=>c.classList.remove('dimmed'));return}
+  const people=P(),R=new Set([sel]);
+  const up=[sel];while(up.length){const c=up.pop();(people[c].parents||[]).forEach(x=>{if(people[x]&&!R.has(x)){R.add(x);up.push(x)}})}
+  const dn=[sel];while(dn.length){const c=dn.pop();(L.kids[c]||[]).forEach(x=>{if(!R.has(x)){R.add(x);dn.push(x)}})}
+  people[sel].spouses.forEach(s=>R.add(s));
+  nodes.classList.add('hasSel');links.classList.add('hasSel');
+  $$('.card',nodes).forEach(c=>c.classList.toggle('dimmed',!R.has(c.dataset.id)));
+  $$('[data-f]',links).forEach(p=>{const f=L.fams[+p.dataset.f];if(!f)return;const par=f.ps.some(x=>R.has(x));
+    p.classList.toggle('lit',par&&(p.dataset.c?R.has(p.dataset.c):f.cs.some(x=>R.has(x))))});
+  $$('[data-sp]',links).forEach(p=>{const [a,b]=p.dataset.sp.split('|');p.classList.toggle('lit',R.has(a)&&R.has(b))});
+}
+function applyView(anim){
+  updateMini();
+  world.classList.toggle('anim',!!anim);
+  world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;
+  vp.style.backgroundPosition=`${view.x}px ${view.y}px`;
+  vp.style.backgroundSize=`${26*view.k}px ${26*view.k}px`;
+}
+const vpSize=()=>{const r=vp.getBoundingClientRect();return {w:r.width,h:r.height}};
+const panelOffset=()=>(sel&&window.innerWidth>640)?(352+28):0;
+function centerOn(wx,wy,k,anim){
+  const {w,h}=vpSize(),off=panelOffset(),mobilePanel=sel&&window.innerWidth<=640?h*.3:0;
+  view.k=k;view.x=off+(w-off)/2-wx*k;view.y=(h-mobilePanel)/2-wy*k;applyView(anim);
+}
+function focusPerson(id,anim=true){const n=L&&L.nodes[id];if(!n)return;centerOn(n.x+CW/2,n.y+CH/2,Math.max(view.k,.85),anim)}
+function fitAll(anim){
+  if(!L)return;const {w,h}=vpSize();
+  const kf=Math.min(w/L.width,h/L.height)*.92;
+  if(kf<.5&&P()[S.rootId]&&L.nodes[S.rootId]){const n=L.nodes[S.rootId];centerOn(n.x+CW/2,n.y+CH/2,.75,anim);return}
+  centerOn((L.width-190)/2+0,L.height/2,Math.min(1.1,kf),anim);
+}
+function renderTree(){
+  L=computeLayout();
+  const hasPeople=!!L;
+  $('#welcome').innerHTML='';
+  $('#legend').style.display=hasPeople?'':'none';
+  if(!hasPeople){$('#nodes').innerHTML='';$('#links').innerHTML='';renderMini();if(!gameMode)renderWelcome();return}
+  const people=P();
+  world.style.width=L.width+'px';world.style.height=L.height+'px';
+  const svg=$('#links');svg.setAttribute('width',L.width);svg.setAttribute('height',L.height);
+  const paths=[],orn=[];
+  const side={};
+  {const rt=people[S.rootId];
+   if(rt){side[rt.id]='d';const dq=[rt.id];
+     while(dq.length){const c=dq.shift();(L.kids[c]||[]).forEach(k=>{if(!side[k]){side[k]='d';dq.push(k)}});people[c].spouses.forEach(s=>{if(!side[s])side[s]='d'})}
+     rt.parents.forEach((pid,ix)=>{const s=people[pid];if(!s||side[pid])return;const sd=s.gender==='f'?'m':s.gender==='m'?'p':(ix?'m':'p');const st=[pid];
+       while(st.length){const c=st.pop();side[c]=sd;people[c].parents.forEach(x=>{if(people[x]&&!side[x])st.push(x)})}})}}
+  const curve=(x1,y1,x2,y2)=>{const dy=y2-y1;return dy<12?`M${x1} ${y1}L${x2} ${y2}`:`M${x1} ${y1}C${x1} ${y1+dy*.5} ${x2} ${y2-dy*.5} ${x2} ${y2}`};
+  // spouse links with a small heart ornament
+  L.lv.forEach(g=>L.levels[g].forEach(u=>{for(let k=0;k<u.members.length-1;k++){const a=people[u.members[k]],b=u.members[k+1];
+    if(a.spouses.includes(b)){const na=L.nodes[a.id],nb=L.nodes[b],y=na.y+CH/2,mx=(na.x+CW+nb.x)/2,key=a.id+'|'+b;
+      paths.push(`<path class="sp" data-sp="${esc(key)}" d="M${na.x+CW} ${y}H${nb.x}"/>`);
+      orn.push(`<g class="orn" data-sp="${esc(key)}" transform="translate(${mx} ${y})"><circle r="12"/><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z" transform="translate(-6.6 -6.4) scale(.55)"/></g>`)}}}));
+  // families: smooth branches from the parents down to each child
+  const fams=[],famMap={};
+  Object.values(people).forEach(c=>{if(c.parents.length){const key=c.parents.slice().sort().join('|');(famMap[key]=famMap[key]||{ps:c.parents.slice(),cs:[]}).cs.push(c.id)}});
+  Object.values(famMap).forEach(f=>{
+    const fi=fams.length;fams.push(f);
+    const pn=f.ps.map(i=>L.nodes[i]).filter(Boolean),cn=f.cs.map(i=>L.nodes[i]).filter(Boolean);if(!pn.length||!cn.length)return;
+    const col=f.ps.map(i=>side[i]).find(Boolean)||f.cs.map(i=>side[i]).find(Boolean)||'n';
+    const cl=`class="ln s-${col}" data-f="${fi}" pathLength="1"`;
+    const adj=pn.length===2&&Math.abs(pn[0].y-pn[1].y)<1&&Math.abs(Math.abs(pn[0].x-pn[1].x)-(CW+SG))<2;
+    let ax,jY;
+    if(adj){ax=(pn[0].x+pn[1].x)/2+CW/2;jY=pn[0].y+CH+30;paths.push(`<path ${cl} d="M${ax} ${pn[0].y+CH/2+12}V${jY}"/>`)}
+    else{const pb=Math.max(...pn.map(n=>n.y+CH));jY=pb+30;const xs=pn.map(n=>n.x+CW/2);ax=xs.reduce((a,b)=>a+b)/xs.length;
+      pn.forEach(n=>paths.push(`<path ${cl} d="${curve(n.x+CW/2,n.y+CH,ax,jY)}"/>`))}
+    f.cs.forEach(cid=>{const n=L.nodes[cid];if(n)paths.push(`<path ${cl} data-c="${esc(cid)}" d="${curve(ax,jY,n.x+CW/2,n.y)}"/>`)});
+  });
+  L.fams=fams;
+  svg.innerHTML=paths.join('')+orn.join('');
+  svg.classList.toggle('draw',drawIn);const firstDraw=drawIn;if(drawIn){drawIn=false;setTimeout(()=>svg.classList.remove('draw'),1900)}
+  // soon badges
+  const soonMap={};agenda(14).forEach(a=>a.occ.forEach(o=>{if(!soonMap[o.ev.p.id])soonMap[o.ev.p.id]={o,i:a.i}}));
+  const html=[];
+  Object.values(people).forEach(p=>{
+    const n=L.nodes[p.id];if(!n)return;
+    if(p.slot){const ch=P()[p.childId],rl=p.role==='a'?'אבא':'אמא';html.push(`<div class="card slot g-${p.gender}" data-id="${esc(p.id)}" style="left:${n.x}px;top:${n.y}px" tabindex="0" role="button" aria-label="מילוי ${rl}"><div class="ph">${ic('plus',26)}</div><div class="tx"><div class="nm">${rl} של ${esc(ch?(ch.first||fullName(ch)):'')}</div><div class="dt">לחץ כדי למלא</div></div></div>`);return}
+    const img=safeImg(p.photo);
+    const cls=['card','g-'+(p.gender||'o')];
+    if(p.dead)cls.push('dead');if(p.id===sel)cls.push('sel');if(p.unknown)cls.push('unk');if(!known.has(p.id))cls.push('enter');
+    const sn=soonMap[p.id];
+    const badge=sn?`<span class="soon ${sn.o.ev.type==='birth'?'':sn.o.ev.type==='death'?'flame':''}" title="${esc(describe(sn.o).sub)} · ${relDay(sn.i)}">${ic(sn.o.ev.type==='birth'?'cake':sn.o.ev.type==='death'?'flame':'ring',12)}${sn.i===0?'היום':sn.i+' ימים'}</span>`:'';
+    const age=ageOf(p),agTxt=age===null?'':(p.dead?`בגיל ${age}`:`${gw(p,'בן','בת','בן/בת')} ${age}`);
+    const dly=firstDraw&&cls.includes('enter')?`;animation-delay:${Math.abs((L.gen[p.id]||0)-(L.gen[S.rootId]||0))*130}ms`:'';
+    html.push(`<div class="${cls.join(' ')}" data-id="${p.id}" style="left:${n.x}px;top:${n.y}px${dly}" tabindex="0" role="button" aria-label="${esc(fullName(p))}">
+      ${p.id===S.rootId?`<span class="tag">${gameMode&&soloMode()&&G.view&&G.view!==G.id?'שורש':!gameMode&&S.isMe===false?'התחלה':'אני'}</span>`:''}${p.by&&!soloMode()?`<span class="who" style="--h:${hueOf(p.by)}">${esc(p.byName||'')}</span>`:badge}
+      <div class="ph">${img?`<img src="${esc(img)}" alt="" draggable="false">`:`<span>${esc(initials(p))}</span>`}</div>
+      <div class="tx"><div class="nm">${esc(fullName(p))}</div><div class="dt">${esc(lifeLine(p))}</div>${agTxt?`<div class="ag">${esc(agTxt)}</div>`:''}</div>
+      ${p.dead?`<span class="rip" title="${esc(gw(p,'נפטר','נפטרה','נפטר/ה'))}">${ic('flame',13)}</span>`:''}
+      <button class="add t" data-act="add" data-kind="parent" data-id="${p.id}" data-tip="הוספת הורה" aria-label="הוספת הורה">${ic('plus',16)}</button>
+      <button class="add b" data-act="add" data-kind="child" data-id="${p.id}" data-tip="הוספת ילד/ה" aria-label="הוספת ילד/ה">${ic('plus',16)}</button>
+      <button class="add bm" data-act="add-kids" data-id="${p.id}" data-tip="הוספת כמה ילדים" aria-label="הוספת כמה ילדים">${ic('users',15)}</button>
+      <button class="add r" data-act="add" data-kind="sibling" data-id="${p.id}" data-tip="הוספת אח/אחות" aria-label="הוספת אח או אחות">${ic('plus',16)}</button>
+      <button class="add l" data-act="add" data-kind="spouse" data-id="${p.id}" data-tip="הוספת בן/בת זוג" aria-label="הוספת בן או בת זוג">${ic('plus',16)}</button>
+    </div>`);
+  });
+  const HUES=[172,205,262,330,28,145];
+  L.lv.forEach(g=>{const rg=g-(L.gen[S.rootId]||0),h=HUES[((rg%6)+6)%6],ty=(g-L.minG)*(CH+LG)+60;
+    html.unshift(`<div class="band" style="--h:${h};top:${ty-26}px;height:${CH+52}px;width:${L.width}px"></div>`);
+    html.push(`<div class="glabel" style="--h:${h};left:${L.labX}px;top:${ty+CH/2-15}px">${esc(genLabel(rg))}</div>`)});
+  $('#nodes').innerHTML=html.join('');
+  known=new Set(Object.keys(people));
+  const up=L.lv.filter(g=>g<(L.gen[S.rootId]||0)).length,down=L.lv.filter(g=>g>(L.gen[S.rootId]||0)).length;
+  $('#legend').innerHTML=`${S.name&&!gameMode?`<span><b>${esc(S.name)}</b></span>`:''}<span><b>${Object.keys(people).filter(i=>!people[i].unknown).length}</b> אנשים</span><span><b>${up}</b> דורות למעלה</span><span><b>${down}</b> דורות למטה</span>`;
+  renderMini();applyLineage();
+  const bar=$('#demoBar');bar.hidden=!S.demo;
+  if(S.demo)bar.innerHTML=`<span>זה עץ לדוגמה, ולא נשמר.</span><button class="btn primary sm" data-act="leave-demo">התחל עץ משלי</button>`;
+}
+function renderWelcome(){
+  if(SH.guest){$('#welcome').innerHTML=`<div class="welcome"><div class="box">${SH.dead?'<h1>הקישור לא פעיל</h1><p>בעל האילן חסם את הקישור הזה, או שהאילן כבר לא משותף. אפשר לבקש ממנו קישור חדש.</p>':'<p>טוען את האילן…</p>'}</div></div>`;return}
+  $('#welcome').innerHTML=`<div class="welcome"><div class="box"><div><h1>עדיין אין כאן אילן</h1><p>צור אילן משפחתי כדי להתחיל.</p></div>
+    <button class="btn primary" type="button" data-act="home-create">${ic('tree')} צור אילן משפחתי</button></div></div>`;
+}
+
+/* ---------- home page ---------- */
+let homeStep=null;
+const homeOpen=()=>!$('#home').hidden;
+const HOME_ART=`<svg class="art" viewBox="0 0 340 200" fill="none" aria-hidden="true">
+  <g stroke="rgba(255,255,255,.6)" stroke-width="3" stroke-linecap="round">
+    <path d="M170 196V140M170 140C170 112 100 128 100 96M170 140C170 112 240 128 240 96M100 96C100 70 52 80 52 48M100 96C100 70 134 76 134 36M240 96C240 70 206 76 206 36M240 96C240 70 288 80 288 48"/></g>
+  <g stroke="#fff" stroke-width="3">
+    <circle cx="170" cy="140" r="22" fill="#E3A23B"/><circle cx="100" cy="96" r="18" fill="#3B7BC4"/><circle cx="240" cy="96" r="18" fill="#CC4B7C"/>
+    <circle cx="52" cy="48" r="14" fill="#0E8A7E"/><circle cx="134" cy="36" r="14" fill="#8A6FCB"/><circle cx="206" cy="36" r="14" fill="#0E8A7E"/><circle cx="288" cy="48" r="14" fill="#8A6FCB"/></g></svg>`;
+function hideHome(){
+  if(!homeOpen())return;
+  $('#home').hidden=true;$('#home').innerHTML='';homeStep=null;
+  if(L&&!gameMode)fitAll(false);
+  setTimeout(()=>checkReminders(true),600);
+}
+function showHome(step){
+  const h=$('#home');h.hidden=false;h.scrollTop=0;homeStep=step==='create'?'create':'hero';
+  select(null);
+  if(homeStep==='create'){createForm(h);return}
+  const has=!S.demo&&Object.keys(S.people).length>0;
+  h.innerHTML=`<div class="hero">${HOME_ART}
+    <h1>שורשים</h1>
+    <p class="lead">האילן המשפחתי שלכם במקום אחד: דורות, סיפורים, ימי הולדת ואזכרות.</p>
+    ${has?`<button class="big" data-act="home-open">${ic('tree',28)} <span>פתח את ${esc(S.name||'האילן שלי')}</span></button>
+      <button class="link" data-act="home-create">צור אילן חדש</button>`
+    :`<button class="big" data-act="home-create">${ic('tree',28)} <span>צור אילן משפחתי</span></button>
+      <button class="link" data-act="demo">הצג עץ לדוגמה</button>`}
+    <div class="feats"><span>${ic('users')} בלי הגבלת דורות</span><span>${ic('cal')} לוח עברי ותזכורות</span><span>${ic('trophy')} משחק משפחתי</span></div>
+  </div>`;
+  $('.big',h).focus();
+}
+function leaveDemo(){
+  S={people:{},rootId:null,settings:JSON.parse(JSON.stringify(DEF_SET)),savedAt:0,demo:false};loadLocal();sel=null;known=new Set();
+}
+function createForm(h){
+  h.innerHTML=`<div class="welcome"><form class="box" id="wf" novalidate>
+    <div><h1>אילן משפחתי חדש</h1><p>נותנים לאילן שם ובוחרים ממי להתחיל. משם הוא גדל להורים, לסבים, לילדים ולאחים.</p></div>
+    <div class="field"><label for="w-tree">שם האילן</label><input type="text" id="w-tree" maxlength="60" placeholder="למשל: משפחת לוי" autocomplete="off"></div>
+    <div class="field"><label>ממי להתחיל?</label><div class="seg">
+      <label><input type="radio" name="w-who" value="me" checked><span>ממני</span></label><label><input type="radio" name="w-who" value="other"><span>מאדם אחר</span></label></div></div>
+    <div class="row"><div class="field"><label for="w-first">שם פרטי</label><input type="text" id="w-first" autocomplete="off" autofocus></div>
+    <div class="field"><label for="w-last">שם משפחה</label><input type="text" id="w-last" autocomplete="off"></div></div>
+    <div class="row"><div class="field"><label>מין</label><div class="seg">
+      <label><input type="radio" name="w-g" value="m"><span>זכר</span></label><label><input type="radio" name="w-g" value="f"><span>נקבה</span></label><label><input type="radio" name="w-g" value="o" checked><span>לא צוין</span></label></div></div>
+    <div class="field"><label for="w-birth">תאריך לידה</label><input type="text" id="w-birth" inputmode="numeric" placeholder="יום/חודש/שנה"><div class="hint" id="w-hint"></div></div></div>
+    ${familyFields('w',true,0)}
+    <button class="btn primary" type="submit">${ic('tree')} צור את האילן</button>
+    <button class="btn" type="button" data-act="home-back">חזרה</button>
+  </form></div>`;
+  const bi=$('#w-birth');enhanceDate(bi,$('#w-hint'));bi.addEventListener('input',()=>dateHint(bi,$('#w-hint')));
+  $('#w-tree').focus();
+  $('#wf').addEventListener('submit',e=>{e.preventDefault();
+    const r=parseInput(bi.value);if(!r.ok){dateHint(bi,$('#w-hint'));return}
+    const need=i=>{const el=$(i),v=el.value.trim();if(!v){el.classList.add('bad');el.focus()}else el.classList.remove('bad');return v};
+    const name=need('#w-tree');if(!name)return;
+    const first=need('#w-first');if(!first)return;
+    const data={first,last:$('#w-last').value.trim(),gender:$('input[name=w-g]:checked').value,birth:r.v};
+    const isMe=$('input[name=w-who]:checked').value==='me',family=readFamily('w');
+    const create=()=>{
+      if(S.demo)leaveDemo();
+      const prev=Object.keys(S.people).length?JSON.stringify(payload()):null;
+      if(prev){try{localStorage.setItem(LS+'.prev',prev)}catch{}}
+      S.people={};S.name=name;S.isMe=isMe;S.share=null;known=new Set();SH.pending=[];updateShareBadge();
+      const p=newPerson(data);S.people[p.id]=p;S.rootId=p.id;ensureParents(p);addFamily(p,...family);persist();
+      hideHome();setTab('tree');renderAll();select(p.id);centerOn(L.nodes[p.id].x+CW/2,L.nodes[p.id].y+CH/2,1,false);
+      toast('האילן נוצר. הוסף קרובים מהכפתורים סביב הכרטיס.',prev?{label:'החזר את האילן הקודם',fn:()=>{S=normalize(JSON.parse(prev));sel=null;known=new Set();persist();renderAll();fitAll(false)}}:null);
+    };
+    if(S.demo)leaveDemo();
+    if(Object.keys(S.people).length)confirmBox('להחליף את האילן הקיים?',`"${S.name||'האילן שלי'}" יוחלף באילן החדש. כדאי להעתיק קודם גיבוי מההגדרות.${S.share?' הקישורים ששיתפת ימשיכו להציג את האילן הישן, ולכן אם צריך, חסום אותם קודם.':''}`,'החלף',create);
+    else create();
+  });
+}
+function dateHint(inp,hint){
+  const r=parseInput(inp.value),heb=inp.dataset.mode==='heb';
+  inp.classList.toggle('bad',!r.ok);hint.classList.toggle('err',!r.ok);
+  if(!r.ok){hint.textContent=heb?'כתוב תאריך עברי כך: כ״ג סיון תשמ״ה. לתאריך חלקי עבור ל"לועזי".':'כתוב כך: 15/03/1950, או חודש ושנה, או שנה בלבד';return}
+  hint.textContent=r.v&&parseD(r.v).d?(heb?fmtDate(r.v):hebText(r.v)):'';
+}
+const HM=[['Tishri','תשרי'],['Heshvan','חשוון'],['Kislev','כסלו'],['Tevet','טבת'],['Shevat','שבט'],['Adar I','אדר א׳'],['Adar','אדר'],['Adar II','אדר ב׳'],['Nisan','ניסן'],['Iyar','אייר'],['Sivan','סיון'],['Tamuz','תמוז'],['Av','אב'],['Elul','אלול']];
+function hebToGreg(d,m,y){const s=mkDate(y-3761,9,1);for(let i=0;i<395;i++){const x=addDays(s,i),h=hebInfo(x);if(h&&h.y===y&&h.d===d&&h.m===m)return x}return null}
+const GV={'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,'י':10,'כ':20,'ך':20,'ל':30,'מ':40,'ם':40,'נ':50,'ן':50,'ס':60,'ע':70,'פ':80,'ף':80,'צ':90,'ץ':90,'ק':100,'ר':200,'ש':300,'ת':400};
+const MN={'תשרי':'Tishri','חשוון':'Heshvan','חשון':'Heshvan','מרחשוון':'Heshvan','מרחשון':'Heshvan','כסלו':'Kislev','כסליו':'Kislev','טבת':'Tevet','שבט':'Shevat','אדר':'Adar','אדר א':'Adar I','אדר ראשון':'Adar I','אדר ב':'Adar II','אדר שני':'Adar II','ניסן':'Nisan','אייר':'Iyar','איר':'Iyar','סיוון':'Sivan','סיון':'Sivan','תמוז':'Tamuz','אב':'Av','מנחם אב':'Av','אלול':'Elul'};
+const hebClean=s=>String(s).replace(/[\u05f3\u05f4"'`\u2019\u201d\u201c]/g,'').trim();
+function gemToNum(s){s=hebClean(s);if(!s)return NaN;if(/^\d+$/.test(s))return +s;let n=0;for(const c of s){if(!GV[c])return NaN;n+=GV[c]}return n}
+function numToGem(n){
+  let o='';while(n>=400){o+='ת';n-=400}
+  for(const [v,l] of [[300,'ש'],[200,'ר'],[100,'ק']])if(n>=v){o+=l;n-=v}
+  if(n===15){o+='טו';n=0}else if(n===16){o+='טז';n=0}
+  for(const [v,l] of [[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']])if(n>=v){o+=l;n-=v}
+  return o.length>1?o.slice(0,-1)+'״'+o.slice(-1):o+'׳';
+}
+function hebFmt(date){
+  const h=hebInfo(date);if(!h){try{return hfFull.format(date)}catch{return''}}
+  const m=HM.find(x=>x[0]===h.m);
+  return `${numToGem(h.d)} ${m?m[1]:h.m} ${numToGem(h.y%1000)}`;
+}
+function parseHebText(t){
+  const tk=hebClean(t).split(/\s+/).filter(Boolean);if(tk.length<3)return null;
+  const d=gemToNum(tk[0]);let y=gemToNum(tk[tk.length-1]);
+  if(!(d>=1&&d<=30)||isNaN(y))return null;
+  if(y<1000)y+=5000;if(y<5000||y>6500)return null;
+  let m=MN[hebClean(tk.slice(1,-1).join(' '))];if(!m)return null;
+  const leap=(7*y+1)%19<7;
+  if(m==='Adar'&&leap)m='Adar II';
+  if(!leap){if(m==='Adar II')m='Adar';else if(m==='Adar I')return null}
+  return {d,m,y};
+}
+function enhanceDate(inp,hint){
+  const wrap=document.createElement('div');wrap.className='dmode';
+  const nm='dm-'+inp.id;
+  wrap.innerHTML=`<div class="seg sm" role="group" aria-label="סוג תאריך"><label><input type="radio" name="${nm}" value="heb"><span>עברי</span></label><label><input type="radio" name="${nm}" value="greg"><span>לועזי</span></label></div>
+  <input type="text" class="hebin" placeholder="למשל: כ״ג סיון תשמ״ה" aria-label="תאריך עברי" autocomplete="off">`;
+  inp.parentNode.insertBefore(wrap,inp);
+  const hi=$('.hebin',wrap),radios=$$('input[type=radio]',wrap);
+  const fill=()=>{const p=parseD(parseInput(inp.value).v);hi.value=p&&p.d?hebFmt(mkDate(p.y,p.m,p.d)):''};
+  const fromH=()=>{
+    const t=hi.value.trim();
+    if(!t)inp.value='';
+    else{const r=parseHebText(t),g=r&&hebToGreg(r.d,r.m,r.y);inp.value=g?toInput(`${g.getFullYear()}-${pad(g.getMonth()+1)}-${pad(g.getDate())}`):'x'}
+    dateHint(inp,hint);
+  };
+  const setMode=m=>{inp.dataset.mode=m;inp.hidden=m==='heb';hi.hidden=m!=='heb';radios.forEach(r=>r.checked=r.value===m);if(m==='heb')fill();dateHint(inp,hint)};
+  hi.oninput=fromH;
+  radios.forEach(r=>r.onchange=()=>{S.settings.entry=r.value;persist();setMode(r.value)});
+  setMode(S.settings.entry||'heb');
+}
+
+/* ---------- panel ---------- */
+function relChips(label,arr){return arr.length?`<div class="lab">${label}</div>`+arr.map(x=>`<button data-act="goto" data-id="${x.id}">${esc(fullName(x))}</button>`).join(''):''}
+function renderPanel(){
+  const pn=$('#panel'),p=sel&&P()[sel];
+  pn.classList.toggle('open',!!p);
+  if(!p){return}
+  const img=safeImg(p.photo),age=ageOf(p);
+  const spouses=p.spouses.map(i=>P()[i]).filter(Boolean),parents=p.parents.map(i=>P()[i]).filter(Boolean);
+  const kids=childrenOf(p.id),sibs=siblingsOf(p.id);
+  const facts=[];
+  const b=parseD(p.birth);
+  const dual=s=>{const q=parseD(s),g=fmtDate(s),h=q&&q.d?hebText(s):'';return S.settings.entry==='greg'||!h?[g,h]:[h,g]};
+  if(b)facts.push(['cake',gw(p,'נולד','נולדה','נולד/ה'),...dual(p.birth)]);
+  if(p.dead){const d=parseD(p.death);facts.push(['flame',gw(p,'נפטר','נפטרה','נפטר/ה'),...(d?dual(p.death):['תאריך לא ידוע',''])])}
+  if(p.place)facts.push(['pin','מקום לידה',p.place,'']);
+  const m=parseD(p.marriage);if(m&&spouses.length)facts.push(['ring','תאריך נישואין',...dual(p.marriage)]);
+  const evs=EV.filter(e=>e.p.id===p.id||(e.sp&&e.sp.id===p.id));
+  let nextTxt='';
+  if(evs.length&&!p.mute){const t=todayD();for(let i=0;i<=400;i++){const d=addDays(t,i),o=occOn(d,evs);if(o.length){const ds=describe(o[0]);nextTxt=`${ds.sub} · ${relDay(i)} (${d.toLocaleDateString('he-IL',{day:'numeric',month:'long'})})`;break}}}
+  pn.style.setProperty('--c',`var(--${p.gender==='m'?'male':p.gender==='f'?'female':'other'})`);
+  pn.innerHTML=`<div class="pn-head">
+    <button class="icon-btn pn-close" data-act="close-panel" aria-label="סגור">${ic('x')}</button>
+    <button class="pn-photo ${p.dead?'dead':''}" data-act="photo" aria-label="שינוי תמונה">${img?`<img src="${esc(img)}" alt="">`:esc(initials(p))}<span class="cam">${img?'החלף תמונה':'הוסף תמונה'}</span></button>
+    <div class="pn-name">${esc(fullName(p))}</div>
+    <div class="pn-sub">${p.id===S.rootId&&S.isMe!==false?'זה אני · ':''}${age!==null?(p.dead?`${gw(p,'נפטר','נפטרה','נפטר/ה')} בגיל ${age}`:`${gw(p,'בן','בת','בן/בת')} ${age}`):(p.dead?gw(p,'נפטר','נפטרה','נפטר/ה'):'')}</div>
+  </div>
+  <div class="pn-scroll">
+    <div class="sec"><h3>הוספת קרוב</h3><div class="addgrid">
+      <button class="btn" data-act="add" data-kind="parent" data-id="${p.id}">${ic('up')} הורה</button>
+      <button class="btn" data-act="add" data-kind="child" data-id="${p.id}">${ic('down')} ילד/ה</button>
+      <button class="btn" data-act="add" data-kind="sibling" data-id="${p.id}">${ic('users')} אח/אחות</button>
+      <button class="btn" data-act="add" data-kind="spouse" data-id="${p.id}">${ic('heart')} בן/בת זוג</button>
+      <button class="btn kids" data-act="add-kids" data-id="${p.id}">${ic('users')} כמה ילדים בבת אחת</button></div></div>
+    ${facts.length||nextTxt?`<div class="sec"><h3>תאריכים</h3>${facts.map(f=>`<div class="fact">${ic(f[0])}<div><div class="k">${esc(f[1])}</div><div class="v">${esc(f[2])}${f[3]?`<small>${esc(f[3])}</small>`:''}</div></div></div>`).join('')}
+      ${nextTxt?`<div class="fact">${ic('bell')}<div><div class="k">הבא בתור</div><div class="v">${esc(nextTxt)}</div></div></div>`:''}</div>`:''}
+    ${(parents.length||spouses.length||kids.length||sibs.length)?`<div class="sec"><h3>משפחה</h3><div class="rel">${relChips('הורים',parents)}${relChips(gw(p,'בת זוג','בן זוג','בני זוג'),spouses)}${relChips('אחים ואחיות',sibs)}${relChips('ילדים',kids)}</div></div>`:''}
+    ${p.notes?`<div class="sec"><h3>הערות וסיפור</h3><div class="notes">${esc(p.notes)}</div></div>`:''}
+    ${p.mute?`<div class="sec"><div class="hint">התזכורות לאדם זה כבויות.</div></div>`:''}
+  </div>
+  ${gameMode?(p.by&&p.by===G.id&&gameLive()?`<div class="pn-actions"><button class="btn primary" data-act="gedit" data-id="${p.id}">${ic('edit')} עריכה</button><button class="btn danger" data-act="gdel" data-id="${p.id}" aria-label="מחיקה" style="flex:0 0 auto">${ic('trash')}</button></div>`:''):''}<div class="pn-actions normal"><button class="btn primary" data-act="edit" data-id="${p.id}">${ic('edit')} עריכה</button>
+    ${p.id!==S.rootId||S.isMe===false?`<button class="btn" data-act="setroot" data-id="${p.id}" title="הצג את העץ ממני">${ic('target')} זה אני</button>`:''}
+    <button class="btn danger" data-act="del" data-id="${p.id}" aria-label="מחיקה" style="flex:0 0 auto">${ic('trash')}</button></div>`;
+}
+function select(id,opts={}){
+  if(gameMode&&id&&P()[id]&&P()[id].slot){gameForm(id);return}
+  sel=id&&P()[id]?id:null;
+  $$('.card.sel').forEach(c=>c.classList.remove('sel'));
+  if(sel){const c=$(`.card[data-id="${sel}"]`);c&&c.classList.add('sel')}
+  applyLineage();
+  renderPanel();
+  if(sel&&opts.focus)focusPerson(sel,true);
+}
+
+/* ---------- modal & toast ---------- */
+let modalEl=null;
+function closeModal(){if(modalEl){const m=modalEl;modalEl=null;m.classList.remove('in');setTimeout(()=>m.remove(),180);if(m._onClose)m._onClose()}}
+function modal(html,o={}){
+  if(modalEl){modalEl.remove();modalEl=null}
+  const w=document.createElement('div');w.className='overlay';
+  w.innerHTML=`<div class="modal ${o.wide?'wide':''} ${o.fit?'fit':''} ${o.two?'two':''}" role="dialog" aria-modal="true">${html}</div>`;
+  w.addEventListener('mousedown',e=>{if(e.target===w)closeModal()});
+  w._onClose=o.onClose;document.body.appendChild(w);modalEl=w;
+  requestAnimationFrame(()=>w.classList.add('in'));
+  const f=$('[autofocus]',w)||$('input[type=text]',w);f&&f.focus();
+  $$('[data-close]',w).forEach(b=>b.addEventListener('click',closeModal));
+  if(o.fit){
+    const again=()=>requestAnimationFrame(()=>fitModal(w));
+    w.addEventListener('click',again);w.addEventListener('change',again);again();
+  }
+  return w;
+}
+// מקטין את השאלון כשהוא גבוה מהמסך, כדי שלא יצטרכו לגלול
+function fitModal(w){
+  const m=$('.modal',w);if(!m||!w.isConnected)return;
+  m.style.zoom='';m.style.maxHeight='';
+  const avail=innerHeight-24,h=m.offsetHeight;
+  if(h<=avail)return;
+  const z=Math.max(.6,avail/h);m.style.zoom=z;
+  if(h*z>avail+1){m.style.maxHeight=avail/z+'px';m.style.overflow='auto'} // מסך קטן מאוד
+}
+window.addEventListener('resize',()=>{if(modalEl&&$('.modal.fit',modalEl))fitModal(modalEl)});
+function toast(msg,action){
+  const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(msg)}</span>`;
+  if(action){const b=document.createElement('button');b.textContent=action.label;b.onclick=()=>{action.fn();t.remove()};t.appendChild(b)}
+  $('#toasts').appendChild(t);setTimeout(()=>t.remove(),action?7000:3800);
+}
+function confirmBox(title,text,okLabel,fn){
+  const w=modal(`<div class="mh"><h2>${esc(title)}</h2></div><div class="mb"><p style="margin:0">${esc(text)}</p></div>
+  <div class="mf"><span class="grow"></span><button class="btn" data-close>ביטול</button><button class="btn danger" id="cfOk">${esc(okLabel)}</button></div>`);
+  $('#cfOk',w).onclick=()=>{closeModal();fn()};
+}
+
+/* ---------- person form ---------- */
+async function processImage(file){
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const s=Math.min(img.naturalWidth,img.naturalHeight),N=360;
+  const c=document.createElement('canvas');c.width=c.height=N;
+  c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,N,N);
+  URL.revokeObjectURL(url);
+  const dataUrl=c.toDataURL('image/jpeg',.82);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+  return {dataUrl,blob};
+}
+async function uploadPhoto(pend){
+  try{if(window.claude&&window.claude.use){const a=await window.claude.use('assets');if(a&&pend.blob){const r=await a.upload(pend.blob);if(r&&r.url)return r.url}}}catch(e){}
+  return pend.dataUrl;
+}
+const KIND_TITLE={parent:'הוספת הורה',child:'הוספת ילד/ה',sibling:'הוספת אח/אחות',spouse:'הוספת בן/בת זוג'};
+function openForm({kind,baseId,id}){
+  const edit=!!id,p=edit?P()[id]:null,base=baseId?P()[baseId]:null;
+  // אם כבר קיים כרטיס ריק מתאים, ממלאים אותו במקום ליצור חדש
+  if(!edit&&base){
+    const rel={parent:()=>base.parents.map(i=>P()[i]),spouse:()=>base.spouses.map(i=>P()[i]),child:()=>childrenOf(base.id),sibling:()=>siblingsOf(base.id)}[kind]();
+    const blank=rel.find(x=>x&&x.unknown);
+    if(blank){openForm({id:blank.id});return}
+  }
+  if(kind==='parent'&&base&&base.parents.length>=2){toast('לכל אדם יש עד שני הורים בעץ.');return}
+  let def={first:'',last:'',gender:'o',birth:'',death:'',dead:false,place:'',marriage:'',notes:'',photo:'',mute:false};
+  if(edit)def=Object.assign(def,p);
+  else if(base){
+    if(kind==='parent'){const o=P()[base.parents[0]];def.gender=o?(o.gender==='m'?'f':'m'):'m';if(def.gender==='m')def.last=base.last}
+    if(kind==='child'){def.last=base.gender==='f'?'':base.last;}
+    if(kind==='sibling')def.last=base.last;
+    if(kind==='spouse')def.gender=base.gender==='m'?'f':base.gender==='f'?'m':'o';
+  }
+  if(edit&&p.unknown){
+    def.first='';def.last='';
+    const rel=p.ph==='child'?p.parents.map(i=>P()[i]):p.ph==='parent'&&p.gender==='m'?childrenOf(p.id):[];
+    const src=rel.find(x=>x&&!x.unknown&&(p.ph!=='child'||x.gender!=='f'));if(src)def.last=src.last;
+  }
+  let photo=def.photo,pending=null;
+  const spouses=edit?p.spouses.map(i=>P()[i]).filter(Boolean):(kind==='spouse'?[base]:[]);
+  const title=edit?(p.unknown?`מילוי פרטים: ${fullName(p)}`:'עריכת פרטים'):`${KIND_TITLE[kind]} ל${fullName(base)}`;
+  const showMarried=edit?!p.spouses.length:!(kind==='spouse'||(kind==='parent'&&base.parents.length));
+  const kidsNow=edit?childrenOf(p.id).length:kind==='parent'?1:0;
+  const otherParents=(!edit&&kind==='child')?base.spouses.map(i=>P()[i]).filter(Boolean):[];
+  const w=modal(`<form id="pf" novalidate>
+   <div class="mh"><h2>${esc(title)}</h2><button type="button" class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div>
+   <div class="mb">
+    <div class="pf-top">
+      <div style="display:grid;gap:2px;justify-items:center"><button type="button" class="avatar-pick" id="pick" aria-label="בחירת תמונה"></button><button type="button" class="rm-photo" id="rmph" hidden>הסר תמונה</button></div>
+      <div class="pf-names">
+        <div class="field"><label for="f-first">שם פרטי</label><input type="text" id="f-first" value="${esc(def.first)}" autocomplete="off" autofocus></div>
+        <div class="field"><label for="f-last">שם משפחה</label><input type="text" id="f-last" value="${esc(def.last)}" autocomplete="off"></div>
+      </div>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="field"><label>מין</label><div class="seg">
+      <label><input type="radio" name="g" value="m" ${def.gender==='m'?'checked':''}><span>זכר</span></label>
+      <label><input type="radio" name="g" value="f" ${def.gender==='f'?'checked':''}><span>נקבה</span></label>
+      <label><input type="radio" name="g" value="o" ${def.gender==='o'?'checked':''}><span>לא צוין</span></label></div></div>
+    <div class="g2">
+      <div class="field"><label for="f-birth">תאריך לידה</label><input type="text" id="f-birth" inputmode="numeric" placeholder="יום/חודש/שנה" value="${esc(toInput(def.birth))}"><div class="hint" id="h-birth"></div></div>
+      <div class="field"><label for="f-place">מקום לידה</label><input type="text" id="f-place" value="${esc(def.place)}" autocomplete="off"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="f-dead" ${def.dead?'checked':''}> ${gw(def,'נפטר','נפטרה','נפטר/ה')}</label>
+    <div class="field" id="deathBox" ${def.dead?'':'hidden'}><label for="f-death">תאריך פטירה</label><input type="text" id="f-death" inputmode="numeric" placeholder="יום/חודש/שנה" value="${esc(toInput(def.death))}"><div class="hint" id="h-death"></div></div>
+    ${familyFields('f',showMarried,kidsNow)}
+    <div class="field" id="marrBox" ${spouses.length?'':'hidden'}><label for="f-marr">תאריך נישואין (אופציונלי)</label><input type="text" id="f-marr" inputmode="numeric" placeholder="יום/חודש/שנה" value="${esc(toInput(def.marriage))}"><div class="hint" id="h-marr"></div></div>
+    ${otherParents.length?`<div class="field"><label for="f-other">ההורה השני</label><select id="f-other">${otherParents.map(o=>`<option value="${o.id}">${esc(fullName(o))}</option>`).join('')}<option value="">ללא / לא ידוע</option></select></div>`:''}
+    <div class="field span"><label for="f-notes">הערות וסיפור</label><textarea id="f-notes">${esc(def.notes)}</textarea></div>
+    <label class="check"><input type="checkbox" id="f-mute" ${def.mute?'checked':''}> אל תזכיר לי אירועים של אדם זה</label>
+   </div>
+   <div class="mf"><span class="grow"></span><button type="button" class="btn" data-close>ביטול</button><button type="submit" class="btn primary">${ic('check')} ${edit?'שמירה':'הוספה'}</button></div>
+  </form>`,{fit:true,two:true});
+  const pick=$('#pick',w),rm=$('#rmph',w);
+  const drawAvatar=()=>{pick.innerHTML=photo&&safeImg(photo)?`<img src="${esc(safeImg(photo))}" alt="">`:`<span class="inner">${ic('camera',26)}<span>הוספת תמונה</span></span>`;rm.hidden=!photo};
+  drawAvatar();
+  const take=async f=>{if(!f||!f.type.startsWith('image/'))return;try{pending=await processImage(f);photo=pending.dataUrl;drawAvatar()}catch{toast('לא הצלחתי לקרוא את התמונה. נסה קובץ אחר.')}};
+  pick.onclick=()=>$('#file',w).click();
+  $('#file',w).onchange=e=>take(e.target.files[0]);
+  rm.onclick=()=>{photo='';pending=null;drawAvatar()};
+  ['dragenter','dragover'].forEach(ev=>pick.addEventListener(ev,e=>{e.preventDefault();pick.classList.add('drag')}));
+  ['dragleave','drop'].forEach(ev=>pick.addEventListener(ev,e=>{e.preventDefault();pick.classList.remove('drag')}));
+  pick.addEventListener('drop',e=>take(e.dataTransfer.files[0]));
+  const bind=(i,h)=>{const a=$('#'+i,w),b=$('#'+h,w);if(a&&b){enhanceDate(a,b);a.addEventListener('input',()=>dateHint(a,b))}};
+  bind('f-birth','h-birth');bind('f-death','h-death');bind('f-marr','h-marr');
+  $('#f-dead',w).onchange=e=>{$('#deathBox',w).hidden=!e.target.checked};
+  const mc=$('#f-married',w);if(mc)mc.onchange=()=>{$('#marrBox',w).hidden=!mc.checked};
+  $('#pf',w).addEventListener('submit',async e=>{
+    e.preventDefault();
+    const first=$('#f-first',w).value.trim(),last=$('#f-last',w).value.trim();
+    if(!first&&!last){$('#f-first',w).classList.add('bad');$('#f-first',w).focus();return}
+    const family=readFamily('f',w);
+    const b=parseInput($('#f-birth',w).value),d=parseInput($('#f-death',w).value),mr=$('#marrBox',w).hidden?{ok:true,v:def.marriage}:parseInput($('#f-marr',w).value);
+    if(!b.ok||!d.ok||!mr.ok){toast('יש תאריך שלא הבנתי. תקן אותו ונסה שוב.');return}
+    let url=photo;
+    if(pending&&photo===pending.dataUrl){const btn=$('button[type=submit]',w);btn.disabled=true;url=await uploadPhoto(pending)}
+    const data={first,last,gender:$('input[name=g]:checked',w).value,birth:b.v,place:$('#f-place',w).value.trim(),dead:$('#f-dead',w).checked,
+      death:$('#f-dead',w).checked?d.v:'',marriage:mr.v,notes:$('#f-notes',w).value.trim(),photo:url||'',mute:$('#f-mute',w).checked};
+    let target;
+    if(edit){const wasEmpty=p.unknown;Object.assign(p,data,{unknown:false});delete p.ph;target=p;if(wasEmpty)ensureParents(p)}
+    else{const o=$('#f-other',w);target=addRelative(kind,baseId,data,{other:o?o.value:''});ensureParents(target);if(kind==='parent')ensureParents(P()[baseId]);}
+    addFamily(target,...family);
+    closeModal();persist();renderAll();select(target.id,{focus:true});
+    toast(edit?'השינויים נשמרו.':`${fullName(target)} נוסף/ה לעץ.`);
+  });
+}
+
+function openKidsForm(baseId){
+  const base=P()[baseId];if(!base)return;
+  const others=base.spouses.map(i=>P()[i]).filter(Boolean),have=childrenOf(baseId).length;
+  const w=modal(`<form id="kf" novalidate>
+   <div class="mh"><h2>${esc(`הוספת כמה ילדים ל${fullName(base)}`)}</h2><button type="button" class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div>
+   <div class="mb">
+    <div class="field"><label for="k-num">כמה ילדים להוסיף?</label><input type="number" id="k-num" min="1" max="20" value="2" inputmode="numeric" autofocus>
+      <div class="hint">${have?`כבר יש בעץ ${have===1?'ילד/ה אחד/ת':have+' ילדים'}. הכרטיסים החדשים יתווספו.`:'ייפתח כרטיס ריק לכל ילד, ואפשר למלא אותו בלחיצה על עריכה.'}</div></div>
+    ${others.length?`<div class="field"><label for="k-other">ההורה השני</label><select id="k-other">${others.map(o=>`<option value="${o.id}">${esc(fullName(o))}</option>`).join('')}<option value="">ללא / לא ידוע</option></select></div>`:''}
+   </div>
+   <div class="mf"><span class="grow"></span><button type="button" class="btn" data-close>ביטול</button><button type="submit" class="btn primary">${ic('check')} הוספה</button></div>
+  </form>`);
+  const num=$('#k-num',w);num.select();
+  $('#kf',w).addEventListener('submit',e=>{
+    e.preventDefault();
+    const n=Number(num.value);
+    if(!Number.isInteger(n)||n<1||n>20){num.classList.add('bad');num.focus();toast('כתוב מספר בין 1 ל־20.');return}
+    const o=$('#k-other',w),other=o?o.value:'';
+    for(let i=0;i<n;i++){const c=emptyCard('child','o');c.parents=other?[baseId,other]:[baseId]}
+    closeModal();persist();renderAll();select(baseId,{focus:true});
+    toast(n===1?'נפתח כרטיס לילד/ה.':`נפתחו ${n} כרטיסים לילדים.`);
+  });
+}
+
+/* ---------- calendar ---------- */
+let cal={start:hebMonthStart(todayD()),sel:todayD()};
+const DOW=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],DOWS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const sameDay=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+function remHTML(o,extra,compact){
+  const ds=describe(o),p=o.ev.p;
+  return `<div class="rem t-${o.ev.type} ${compact?'compact':''}" data-act="goto" data-id="${p.id}" data-goto tabindex="0" role="button">
+    <div class="em">${ic(ds.icon,compact?18:22)}</div><div><div class="tt">${esc(ds.title)}</div><div class="ss">${esc(ds.sub)}${S.settings.cal==='both'?(o.cal==='h'?' · לפי התאריך העברי':' · לפי התאריך הלועזי'):''}</div></div>${extra||''}</div>`;
+}
+function hebMonthStart(d){const h=hebInfo(d);return h?addDays(d,-(h.d-1)):new Date(d.getFullYear(),d.getMonth(),1,12)}
+function nextHebStart(s){const h=hebInfo(s);let n=addDays(s,29);const h2=hebInfo(n);if(h&&h2&&h2.m===h.m&&h2.y===h.y)n=addDays(n,1);return n}
+function renderCal(){
+  const el=$('#viewCal'),start=cal.start,nxt=nextHebStart(start),n=Math.round((nxt-start)/864e5);
+  const h0=hebInfo(start),dow=start.getDay(),weeks=Math.ceil((dow+n)/7),t=todayD();
+  const gs=start.toLocaleDateString('he-IL',{month:'long',year:'numeric'}),ge=addDays(nxt,-1).toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+  const title=h0?`${(HM.find(x=>x[0]===h0.m)||[0,h0.m])[1]} ${numToGem(h0.y%1000)}`:gs;
+  const cells=[];
+  for(let i=0;i<weeks*7;i++){
+    const d=addDays(start,i-dow),h=hebInfo(d),out=i<dow||i>=dow+n,occ=occOn(d);
+    const chips=occ.slice(0,3).map(o=>{const ds=describe(o);return `<div class="chip t-${o.ev.type}" title="${esc(ds.title+' · '+ds.sub)}">${ic(ds.icon,12)}<span>${esc(o.ev.p.first||fullName(o.ev.p))}</span></div>`}).join('');
+    const hn=h?numToGem(h.d):String(d.getDate()),mn=h&&h.d===1?`<em>${esc((HM.find(x=>x[0]===h.m)||[0,h.m])[1])}</em>`:'';
+    const gl=(d.getDate()===1||i===0)?d.toLocaleDateString('he-IL',{day:'numeric',month:'short'}):String(d.getDate());
+    cells.push(`<button class="cell ${out?'out':''} ${sameDay(d,t)?'today':''} ${sameDay(d,cal.sel)?'sel':''}" data-act="calday" data-t="${d.getTime()}" aria-label="${esc(hebFmt(d))}${occ.length?`, ${occ.length} אירועים`:''}">
+      <div class="top"><span class="dn">${esc(hn)}${mn}</span><span class="hd">${esc(gl)}</span></div>${chips}${occ.length>3?`<span class="more">+${occ.length-3} נוספים</span>`:''}</button>`);
+  }
+  const sd=cal.sel,socc=occOn(sd),ag=agenda(60);
+  el.innerHTML=`<div class="calwrap"><div class="calbox">
+    <div class="calhead"><div style="flex:1;min-width:0"><h2>${esc(title)}</h2><div class="heb">${esc(gs===ge?gs:`${gs} – ${ge}`)}</div></div>
+      <button class="btn sm" data-act="cal-today">היום</button>
+      <button class="icon-btn" data-act="cal-prev" aria-label="חודש קודם">${ic('right')}</button><button class="icon-btn" data-act="cal-next" aria-label="חודש הבא">${ic('left')}</button></div>
+    <div class="dows">${DOWS.map((d,i)=>`<div title="יום ${DOW[i]}">${d}</div>`).join('')}</div>
+    <div class="grid">${cells.join('')}</div></div>
+    <div class="side">
+      <div class="card2"><h3>${esc(hebFmt(sd))}</h3><div class="sub">${esc(sd.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div>
+        <div class="stack">${socc.length?socc.map(o=>remHTML(o,'',true)).join(''):`<div class="empty">אין אירועים ביום הזה.<br>ימי הולדת, אזכרות ונישואין מופיעים כאן לפי התאריכים בעץ.</div>`}</div></div>
+      <div class="card2"><h3>בקרוב</h3><div class="sub">60 הימים הקרובים</div>
+        ${ag.length?ag.map(a=>`<div class="agday">${relDay(a.i)} · ${esc(hebFmt(a.date))} · ${esc(a.date.toLocaleDateString('he-IL',{day:'numeric',month:'long'}))}</div><div class="stack">${a.occ.map(o=>remHTML(o,'',true)).join('')}</div>`).join(''):`<div class="empty">אין אירועים ב־60 הימים הקרובים.</div>`}</div>
+    </div></div>`;
+}
+/* ---------- reminders ---------- */
+let shownKeys=new Set();
+function updateBell(){
+  const n=pendingReminders().length,b=$('#btnBell');
+  b.innerHTML=ic('bell')+(n?`<span class="badge-n">${n}</span>`:'');
+  b.setAttribute('aria-label',n?`תזכורות (${n})`:'תזכורות');
+}
+function pruneSeen(){
+  const cut=Number(`${addDays(todayD(),-3).getFullYear()}${pad(addDays(todayD(),-3).getMonth()+1)}${pad(addDays(todayD(),-3).getDate())}`);
+  Object.keys(S.settings.seen).forEach(k=>{if(Number(k.split('|')[0])<cut)delete S.settings.seen[k]});
+}
+function showReminders(auto){
+  const items=pendingReminders();
+  if(auto&&!items.length)return;
+  const w=modal(`<div class="mh"><h2>${items.length?'תזכורות':'אין תזכורות כרגע'}</h2><button class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div>
+  <div class="mb"><div class="stack">${items.length?items.map(it=>remHTML(it.o,`<div class="when ${it.off===0?'today':''}">${relDay(it.off)}</div>`)).join(''):`<div class="empty">כל התזכורות טופלו. אירועים קרובים מופיעים בלוח השנה.</div>`}</div></div>
+  <div class="mf"><button class="btn" data-act="open-cal">${ic('cal')} ללוח השנה</button><span class="grow"></span>${items.length?`<button class="btn" id="snz">הזכר מאוחר יותר</button><button class="btn primary" id="okall">${ic('check')} אישור</button>`:''}</div>`,{wide:true});
+  items.forEach(i=>shownKeys.add(i.k));
+  const done=()=>{items.forEach(i=>{S.settings.seen[i.k]=1});persist();updateBell()};
+  const ok=$('#okall',w);if(ok)ok.onclick=()=>{done();closeModal()};
+  const sn=$('#snz',w);if(sn)sn.onclick=()=>{S.settings.snooze=Date.now()+60*60*1000;persist();closeModal()};
+}
+function checkReminders(first){
+  if(gameMode||SH.guest||!Object.keys(P()).length||homeOpen())return;
+  pruneSeen();updateBell();
+  if(modalEl||Date.now()<(S.settings.snooze||0))return;
+  const items=pendingReminders().filter(i=>first||!shownKeys.has(i.k));
+  if(!items.length)return;
+  if(S.demo)return;
+  try{if('Notification' in window&&Notification.permission==='granted'){items.slice(0,3).forEach(i=>{const d=describe(i.o);new Notification(d.title,{body:`${d.sub} · ${relDay(i.off)}`})})}}catch{}
+  showReminders(true);
+}
+
+/* ---------- app file with the data inside ---------- */
+function buildAppFile(){
+  const page=PRISTINE.cloneNode(true),old=page.querySelector('#seed');if(old)old.remove();
+  const seed=document.createElement('script');seed.type='application/json';seed.id='seed';
+  seed.textContent=JSON.stringify(payload()).replace(/</g,'\\u003c');
+  const main=page.querySelector('body script:not([type])');main.parentNode.insertBefore(seed,main);
+  return '<!DOCTYPE html>\n'+page.outerHTML;
+}
+function downloadApp(){
+  if(S.demo||!Object.keys(S.people).length){toast('צור קודם אילן משלך.');return}
+  const a=document.createElement('a'),d=todayD();
+  a.href=URL.createObjectURL(new Blob([buildAppFile()],{type:'text/html'}));
+  a.download=`שורשים ${(S.name||'').replace(/[\\/:*?"<>|]/g,'')} ${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}.html`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('הקובץ ירד לתיקיית ההורדות.');
+}
+// קובץ שנשמר עם נתונים: הגרסה החדשה יותר היא שקובעת
+function loadSeed(){
+  const el=$('#seed');if(!el)return;
+  let d;try{d=JSON.parse(el.textContent)}catch{return}
+  if(!d||!d.people||!Object.keys(d.people).length)return;
+  const use=()=>{S=normalize(d);S.savedAt=Date.now();sel=null;known=new Set();try{localStorage.setItem(LS,JSON.stringify(payload()))}catch{}};
+  if(!Object.keys(S.people).length||(d.savedAt||0)>(S.savedAt||0)){use();return}
+  if((d.savedAt||0)<S.savedAt)setTimeout(()=>toast('בדפדפן יש גרסה חדשה יותר מזו שבקובץ.',{label:'טען את זו שבקובץ',fn:()=>confirmBox('להחליף בגרסה שבקובץ?','מה שנשמר בדפדפן אחרי שהקובץ נוצר יימחק.','החלף',()=>{use();renderAll();fitAll(false);showHome()})}),500);
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  const st=S.settings,offs=[[0,'ביום עצמו'],[1,'יום לפני'],[3,'3 ימים לפני'],[7,'שבוע לפני'],[14,'שבועיים לפני'],[30,'חודש לפני']];
+  const w=modal(`<div class="mh"><h2>הגדרות</h2><button class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div>
+  <div class="mb">
+   <div class="setrow"><div class="lbl">שם האילן</div><input type="text" id="sName" maxlength="60" value="${esc(S.name||'')}" aria-label="שם האילן" autocomplete="off"></div>
+   <div class="setrow"><div class="lbl">ימי הולדת ואזכרות לפי</div>
+     <div class="seg" id="sCal">${[['greg','תאריך לועזי'],['heb','תאריך עברי'],['both','שניהם']].map(([v,t])=>`<label><input type="radio" name="cal" value="${v}" ${st.cal===v?'checked':''}><span>${t}</span></label>`).join('')}</div>
+     <p>בלוח עברי האירוע יחזור בכל שנה באותו יום עברי, כמו אזכרה.</p></div>
+   <div class="setrow"><div class="lbl">מתי להזכיר</div><div class="chips" id="sOff">${offs.map(([v,t])=>`<button type="button" class="chipbtn" data-off="${v}" aria-pressed="${st.offsets.includes(v)}">${t}</button>`).join('')}</div></div>
+   <div class="setrow"><div class="lbl">אילו אירועים להזכיר</div><div class="chips" id="sTy">${[['birth','ימי הולדת'],['death','אזכרות'],['marriage','ימי נישואין']].map(([v,t])=>`<button type="button" class="chipbtn" data-ty="${v}" aria-pressed="${!!st.types[v]}">${t}</button>`).join('')}</div>
+     <p>התזכורות קופצות כשהאפליקציה פתוחה. אפשר גם לבקש התראות מהדפדפן.</p>
+     <div><button class="btn sm" id="sNotif">${ic('bell',16)} אפשר התראות דפדפן</button> <span class="hint" id="nHint"></span></div></div>
+   ${installEvent?`<div class="setrow"><div class="lbl">התקנה כאפליקציה</div><p>אייקון במחשב או בטלפון, ופתיחה גם בלי אינטרנט.</p><button class="btn primary sm" id="instApp" style="align-self:flex-start">התקן</button></div>`:''}
+   <div class="setrow"><div class="lbl">שמירה אצלך במחשב</div><p>קובץ אחד עם האפליקציה וכל הנתונים. פותחים אותו בלחיצה כפולה. הקובץ לא מתעדכן לבד, אז שמור מחדש אחרי שינויים.</p>
+     <button class="btn primary sm" id="dlApp" style="align-self:flex-start">${ic('down',16)} שמור אפליקציה עם הנתונים</button></div>
+   <div class="setrow"><div class="lbl">גיבוי ושחזור</div><p>העתק את כל העץ כטקסט ושמור אותו במקום בטוח. להדבקה בחזרה, הדבק בתיבה ולחץ שחזור.</p>
+     <textarea class="mono" id="bk" placeholder="הדבק כאן גיבוי לשחזור" aria-label="גיבוי"></textarea>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="bkCopy">${ic('copy',16)} העתק גיבוי</button><button class="btn sm" id="bkRestore">שחזור מהטקסט</button></div></div>
+   <div class="setrow"><div class="lbl">מחיקת כל הנתונים</div><button class="btn danger sm" id="wipe" style="align-self:flex-start">${ic('trash',16)} מחק את העץ</button></div>
+  </div>`,{wide:true});
+  $('#sName',w).onchange=e=>{S.name=e.target.value.trim();persist();renderAll()};
+  $$('input[name=cal]',w).forEach(i=>i.onchange=()=>{st.cal=i.value;persist();renderAll()});
+  $$('[data-off]',w).forEach(b=>b.onclick=()=>{const v=+b.dataset.off,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);st.offsets=on?[...new Set([...st.offsets,v])]:st.offsets.filter(x=>x!==v);persist();updateBell()});
+  $$('[data-ty]',w).forEach(b=>b.onclick=()=>{const v=b.dataset.ty,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);st.types[v]=on;persist();renderAll()});
+  $('#dlApp',w).onclick=downloadApp;
+  const ia=$('#instApp',w);if(ia)ia.onclick=async()=>{const ev=installEvent;installEvent=null;closeModal();try{await ev.prompt()}catch(e){console.warn('install',e)}};
+  $('#sNotif',w).onclick=async()=>{const h=$('#nHint',w);try{if(!('Notification' in window)){h.textContent='הדפדפן לא תומך בהתראות.';return}const r=await Notification.requestPermission();h.textContent=r==='granted'?'ההתראות פעילות.':'ההתראות חסומות כאן. התזכורות בתוך האפליקציה ממשיכות לעבוד.'}catch{h.textContent='ההתראות חסומות כאן. התזכורות בתוך האפליקציה ממשיכות לעבוד.'}};
+  $('#bkCopy',w).onclick=async()=>{const txt=JSON.stringify(payload());$('#bk',w).value=txt;try{await navigator.clipboard.writeText(txt);toast('הגיבוי הועתק.')}catch{$('#bk',w).select();toast('סמן והעתק את הטקסט מהתיבה.')}};
+  $('#bkRestore',w).onclick=()=>{try{const d=JSON.parse($('#bk',w).value);if(!d.people||!Object.keys(d.people).length)throw 0;confirmBox('לשחזר מהגיבוי?','העץ הנוכחי יוחלף בעץ מהגיבוי.','שחזור',()=>{S=normalize(d);S.savedAt=Date.now();sel=null;known=new Set();persist();renderAll();fitAll(false);toast('העץ שוחזר.')})}catch{toast('הטקסט לא נראה כמו גיבוי תקין.')}};
+  $('#wipe',w).onclick=()=>confirmBox('למחוק את כל העץ?','כל האנשים, התמונות וההגדרות יימחקו. אי אפשר לבטל.'+(S.share?' שים לב: הקישורים ששיתפת ימשיכו להציג את האילן. כדי לבטל אותם, חסום אותם קודם בחלון השיתוף.':''),'מחק הכול',()=>{S={people:{},rootId:null,settings:JSON.parse(JSON.stringify(DEF_SET)),savedAt:Date.now(),demo:false};sel=null;known=new Set();persist();renderAll();showHome()});
+}
+
+/* ---------- demo ---------- */
+function loadDemo(){
+  const y=todayD().getFullYear();
+  const mk=(id,first,last,g,birth,death,parents,spouses,x={})=>newPerson(Object.assign({id,first,last,gender:g,birth,death:death||'',dead:!!death,parents:parents||[],spouses:spouses||[]},x));
+  const list=[
+    mk('me','דוד','לוי','m','1985-06-14','',['yo','ra'],['sh'],{marriage:'2012-09-06'}),
+    mk('sh','שירה','לוי','f','1987-02-03','',['is','tz'],['me'],{place:'חיפה'}),
+    mk('no','נועם','לוי','m','2014-09-21','',['me','sh']),
+    mk('ma','מאיה','לוי','f','2017-03-30','',['me','sh']),
+    mk('ur','אורי','לוי','m','1989-12-25','',['yo','ra']),
+    mk('yo','יוסף','לוי','m','1956-11-02','',['av','sa'],['ra'],{marriage:'1983-05-15'}),
+    mk('ra','רחל','לוי','f','1958-04-18','',['mo','ha'],['yo']),
+    mk('av','אברהם','לוי','m','1926-03-10','2001-08-14',['ya','le'],['sa'],{place:'ורשה'}),
+    mk('sa','שרה','לוי','f','1930-07-22','2015-01-09',[],['av']),
+    mk('mo','משה','אלון','m','1931-05-05','2010-10-30',[],['ha']),
+    mk('ha','חנה','אלון','f','1934-12-08','',[],['mo']),
+    mk('is','ישראל','כהן','m','1958-01-20','',[],['tz']),
+    mk('tz','ציפי','כהן','f','1960-09-12','',[],['is']),
+    mk('ya','יעקב','לוי','m','1895-02-11','1968-06-02',[],['le']),
+    mk('le','לאה','לוי','f','1899-10-03','1975-04-21',[],['ya']),
+    mk('da','דנה','כהן','f','1990-08-17','',['is','tz'])
+  ];
+  S={people:{},rootId:'me',settings:JSON.parse(JSON.stringify(DEF_SET)),savedAt:0,demo:true,name:'משפחת לוי'};
+  list.forEach(p=>S.people[p.id]=p);
+  // keep demo events close to today so the calendar and reminders show something
+  const t=todayD(),near=(d,n)=>{const x=addDays(t,n);return `${d}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
+  S.people.ur.birth=near(1989,19);S.people.ha.birth=near(1934,2);S.people.av.death=near(2001,6);S.people.da.birth=near(1990,0);
+  sel=null;known=new Set();
+}
+
+/* ---------- family game ---------- */
+const G={db:null,id:null,cfg:null,tree:null,players:[],myDoc:{entries:{}},myGid:null,name:'',timer:null,tick:null,sig:'',valid:[],win:{},pp:null,wasLive:undefined};
+try{G.name=localStorage.getItem('shorashim.pname')||''}catch{}
+/* ---------- standalone hosting: no claude.ai account, Firebase Firestore over REST ---------- */
+const FB={projectId:'',apiKey:''}; // מלא כאן את פרטי Firebase (ראה README.md)
+const STANDALONE=!(window.claude&&window.claude.use);
+function fsEnc(v){
+  if(v===null||v===undefined)return{nullValue:null};
+  if(typeof v==='string')return{stringValue:v};
+  if(typeof v==='boolean')return{booleanValue:v};
+  if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+  if(Array.isArray(v))return{arrayValue:{values:v.map(fsEnc)}};
+  return{mapValue:{fields:Object.fromEntries(Object.entries(v).filter(([,x])=>x!==undefined).map(([k,x])=>[k,fsEnc(x)]))}};
+}
+function fsDec(v){
+  if('stringValue' in v)return v.stringValue;
+  if('timestampValue' in v)return v.timestampValue;
+  if('integerValue' in v)return Number(v.integerValue);
+  if('doubleValue' in v)return v.doubleValue;
+  if('booleanValue' in v)return v.booleanValue;
+  if('nullValue' in v)return null;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(fsDec);
+  if('mapValue' in v){const o={};for(const [k,x] of Object.entries(v.mapValue.fields||{}))o[k]=fsDec(x);return o}
+  return null;
+}
+function makeFsDb(){
+  const url=p=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FB.projectId)}/databases/(default)/documents/rooms/${encodeURIComponent(G.room)}/${p.split('/').map(encodeURIComponent).join('/')}`;
+  const q=`key=${encodeURIComponent(FB.apiKey)}`;
+  const dd=d=>({id:d.name.split('/').pop(),data:()=>fsDec({mapValue:{fields:d.fields||{}}})});
+  return {
+    doc:p=>({
+      async get(){
+        if(!G.room)return{exists:false,data:()=>null};
+        const r=await fetch(`${url(p)}?${q}`);
+        if(r.status===404)return{exists:false,data:()=>null};
+        if(!r.ok)throw new Error('firestore '+r.status);
+        const d=await r.json();return {exists:true,id:p.split('/').pop(),data:dd(d).data};
+      },
+      async set(obj){
+        if(!G.room)throw new Error('no room');
+        const r=await fetch(`${url(p)}?${q}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:fsEnc(obj).mapValue.fields})});
+        if(!r.ok)throw new Error('firestore '+r.status);
+      }
+    }),
+    collection:p=>({async get(){
+      if(!G.room)return{docs:[]};
+      const r=await fetch(`${url(p)}?${q}&pageSize=300`);
+      if(r.status===404)return{docs:[]};
+      if(!r.ok)throw new Error('firestore '+r.status);
+      const d=await r.json();return {docs:(d.documents||[]).map(dd)};
+    }})
+  };
+}
+async function hashTok(t){
+  try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}}catch{}
+  let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  return ((h1>>>0).toString(16)+(h2>>>0).toString(16)).padStart(16,'0');
+}
+async function initStandalone(){
+  let id='';try{id=localStorage.getItem('shorashim.pid')||''}catch{}
+  if(!id){id='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem('shorashim.pid',id)}catch{}}
+  G.id=id;
+  const qs=new URLSearchParams(location.search);
+  let room=qs.get('room')||'';
+  if(room){try{localStorage.setItem('shorashim.room',room)}catch{}}else{try{room=localStorage.getItem('shorashim.room')||''}catch{}}
+  G.room=room.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,40);
+  let tok=(qs.get('p')||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,40);const tk='shorashim.tok.'+G.room;
+  if(tok){try{localStorage.setItem(tk,tok)}catch{}}else{try{tok=localStorage.getItem(tk)||''}catch{}}
+  if(tok){G.hash=await hashTok(tok);G.id='p'+G.hash}
+  if(FB.projectId&&FB.apiKey){G.db=makeFsDb();gameBoot()}else if(gameMode)renderBoard();
+}
+const myRoster=()=>G.cfg&&G.cfg.roster&&G.hash?G.cfg.roster.find(r=>r.h===G.hash)||null:null;
+function canPlay(){const c=G.cfg;if(!c||!c.active)return false;if(c.ownerId===G.id)return true;if(!c.roster||!c.roster.length)return true;return !!myRoster()}
+function activity(){
+  return G.valid.map(v=>{const w=G.win[v.key],i=v.key.lastIndexOf('~'),ch=S.people[v.key.slice(0,i)],role=v.key.slice(i+1);
+    return {at:w.e.at,by:w.pl.name,name:`${w.e.first||''} ${w.e.last||''}`.trim(),rel:`${role==='a'?'אבא':'אמא'} של ${ch?(ch.first||fullName(ch)):''}`}}).sort((a,b)=>b.at-a.at);
+}
+const ago=at=>{const s=Math.max(0,Math.round((Date.now()-at)/1000));return s<45?'עכשיו':s<3600?`לפני ${Math.round(s/60)} דק׳`:s<86400?`לפני ${Math.round(s/3600)} שע׳`:new Date(at).toLocaleDateString('he-IL')};
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);toast('הועתק.');return}catch{}
+  const w=modal(`<div class="mh"><h2>העתק ידנית</h2></div><div class="mb"><textarea class="mono" id="cpbox" style="min-height:160px;direction:rtl;text-align:right">${esc(txt)}</textarea></div><div class="mf"><span class="grow"></span><button class="btn" data-close>סגור</button></div>`);
+  const b=$('#cpbox',w);b.focus();b.select();
+}
+function rosterLinks(){try{return JSON.parse(localStorage.getItem('shorashim.roster.'+(G.cfg&&G.cfg.gameId))||'[]')}catch{return[]}}
+const linkFor=t=>location.origin+location.pathname+'?room='+G.room+'&p='+t.tok;
+function showSummary(){
+  const c=G.cfg;if(!c)return;
+  const solo=soloMode(),dm=solo&&c.mode==='depth',unit=dm?'דורות אחורה':'אנשים',sc=scores(),mx=Math.max(1,...sc.map(s=>s.n));
+  const tops=sc.filter(s=>sc[0]&&s.n===sc[0].n&&s.n>0);
+  const banner=tops.length?`<div class="win">${ic('trophy',28)}<div>${tops.length>1?`תיקו בראש: <b>${tops.map(s=>esc(s.name)).join(', ')}</b>`:`<b>${esc(tops[0].name)}</b> ניצח/ה`}<br>עם ${tops[0].n} ${unit}</div></div>`:'<div class="empty">לא נוספו אנשים במשחק הזה.</div>';
+  const rows=sc.map((s,i)=>`<div class="prow" style="--w:${Math.round(s.n/mx*100)}%;--h:${hueOf(s.id)}"><span class="rk">${i+1}</span><span class="pn">${esc(s.name)}</span>${solo?`<small>${s.sub} ${dm?'אנשים':'דורות'}</small>`:''}<b>${s.n}</b></div>`).join('');
+  const log=solo?[]:activity().slice().reverse();
+  modal(`<div class="mh"><h2>סיכום המשחק</h2><button class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div><div class="mb">${banner}<div class="stack">${rows}</div>${log.length?`<h3 class="bt" style="font-size:17px;margin-top:6px">יומן ההוספות</h3><div class="feed log">${log.map(l=>`<div><b>${esc(l.by)}</b> הוסיף/ה את ${esc(l.name)} (${esc(l.rel)}) <small>${esc(new Date(l.at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}))}</small></div>`).join('')}</div>`:''}</div><div class="mf"><span class="grow"></span><button class="btn" data-close>סגור</button></div>`,{wide:true});
+}
+function maybeSummary(){
+  const c=G.cfg;if(!c||gameLive()||modalEl)return;
+  const k='shorashim.sum.'+c.gameId;let seen=false;try{seen=!!localStorage.getItem(k);localStorage.setItem(k,'1')}catch{}
+  if(!seen&&scores().length)showSummary();
+}const hueOf=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return h};
+const docData=snap=>{if(!snap||snap.exists===false)return null;const d=typeof snap.data==='function'?snap.data():(snap.data!==undefined?snap.data:snap);return d&&typeof d==='object'?d:null};
+function snapDocs(s){
+  if(!s)return[];
+  const one=d=>({id:d.id,data:typeof d.data==='function'?d.data():(d.data||{})});
+  if(s.docs)return s.docs.map(one);
+  if(Array.isArray(s))return s.map(one);
+  if(typeof s.forEach==='function'){const o=[];s.forEach(d=>o.push(one(d)));return o}
+  return Object.entries(s).map(([id,v])=>({id,data:v}));
+}
+async function listColl(path){
+  const c=G.db.collection(path);
+  if(typeof c.get==='function')return snapDocs(await c.get());
+  return new Promise((res,rej)=>{let un;const to=setTimeout(()=>rej(new Error('timeout')),8000);un=c.onSnapshot(s=>{clearTimeout(to);try{un&&un()}catch{}res(snapDocs(s))},rej)});
+}
+const gameLive=()=>!!G.cfg&&G.cfg.active&&!(G.cfg.endsAt&&Date.now()>G.cfg.endsAt);
+function resolveEntries(list){
+  const win={},c=G.cfg;if(!c)return win;
+  const t0=(c.startedAt||0)-5000,t1=(c.endedAt||c.endsAt||Infinity)+4000;
+  (list||G.players).forEach(pl=>Object.entries(pl.entries||{}).forEach(([k,e])=>{
+    if(!e||typeof e!=='object'||!(e.at>=t0&&e.at<=t1))return;
+    const w=win[k];if(!w||e.at<w.e.at)win[k]={e,pl:{id:pl.id,name:String(pl.name||'שחקן').slice(0,24)}};
+  }));
+  return win;
+}
+// במשחק, כרטיס ריק מהעץ נחשב הורה חסר. אחים שחלקו כרטיס כזה ממשיכים לחלוק הורים (twin).
+function gameBase(src){
+  const people=JSON.parse(JSON.stringify(src)),blank=id=>people[id]&&people[id].unknown&&!(people[id].parents||[]).length,first={};
+  Object.values(people).forEach(c=>{const ps=c.parents||[];if(c.unknown||!ps.some(blank))return;const k=ps.slice().sort().join('|');if(first[k])c.twin=first[k];else first[k]=c.id});
+  Object.keys(people).filter(blank).forEach(id=>delete people[id]);
+  return people;
+}
+function buildGameGraph(baseP,win){
+  const people=JSON.parse(JSON.stringify(baseP)),valid=[];
+  const roleOpen=c=>{if(c.parents.length>=2)return[];if(!c.parents.length)return['a','e'];const o=people[c.parents[0]];return[o&&o.gender==='m'?'e':'a']};
+  const attach=(c,p)=>{const other=c.parents[0];c.parents.push(p.id);if(other&&people[other])link2(p,people[other])};
+  let changed=true;
+  while(changed){changed=false;
+    for(const [key,w] of Object.entries(win)){
+      if(people[key])continue;
+      const i=key.lastIndexOf('~');if(i<1)continue;
+      const cid=key.slice(0,i),role=key.slice(i+1),c=people[cid];
+      if(!c||c.slot||c.twin||!roleOpen(c).includes(role))continue;
+      const e=w.e;
+      const p=newPerson({id:key,first:String(e.first||'').slice(0,40),last:String(e.last||'').slice(0,40),gender:role==='a'?'m':'f',birth:/^\d{4}(-\d{2}){0,2}$/.test(e.birth||'')?e.birth:'',death:/^\d{4}(-\d{2}){0,2}$/.test(e.death||'')?e.death:'',dead:!!e.dead,place:String(e.place||'').slice(0,40),by:w.pl.id,byName:w.pl.name});
+      people[key]=p;attach(c,p);valid.push({key,by:w.pl.id});changed=true;
+    }
+  }
+  Object.values(people).slice().forEach(c=>{
+    if(c.slot||c.twin)return;
+    roleOpen(c).forEach(r=>{const id=c.id+'~'+r;const s=newPerson({id,gender:r==='a'?'m':'f',slot:true,unknown:true,childId:c.id,role:r});people[id]=s;attach(c,s)});
+  });
+  Object.values(people).forEach(c=>{if(c.twin&&people[c.twin])c.parents=people[c.twin].parents.slice()});
+  return {people,valid};
+}
+function soloMode(){return !!G.cfg&&(G.cfg.mode==='depth'||G.cfg.mode==='count')}
+function selfPerson(pl){const s=pl.self||{};return newPerson({id:'root',first:String(s.first||pl.name||'').slice(0,40),last:String(s.last||'').slice(0,40),gender:['m','f','o'].includes(s.gender)?s.gender:'o',birth:/^\d{4}(-\d{2}){0,2}$/.test(s.birth||'')?s.birth:''})}
+function soloGraph(pl){
+  const win=resolveEntries([pl]),g=buildGameGraph({root:selfPerson(pl)},win);
+  return {g,win,count:g.valid.length,depth:g.valid.reduce((m,v)=>Math.max(m,v.key.split('~').length-1),0),last:g.valid.reduce((m,v)=>Math.max(m,win[v.key].e.at),0)};
+}
+function scores(){
+  if(soloMode()&&G.solo){
+    const dm=G.cfg.mode==='depth';
+    const seed=((G.cfg.roster)||[]).filter(r=>!G.players.some(p=>p.id==='p'+r.h)).map(r=>({id:'p'+r.h,name:r.name,n:0,sub:0,last:9e15}));
+    return seed.concat(G.players.filter(p=>G.solo[p.id]&&(p.name||p.self)).map(p=>{const s=G.solo[p.id];return{id:p.id,name:String(p.name||(p.self&&p.self.first)||'שחקן').slice(0,24),n:dm?s.depth:s.count,sub:dm?s.count:s.depth,last:s.last}})).sort((a,b)=>b.n-a.n||b.sub-a.sub||a.last-b.last);
+  }
+  const m={};G.players.forEach(p=>{if(p.name||Object.keys(p.entries||{}).length)m[p.id]={id:p.id,name:String(p.name||'שחקן').slice(0,24),n:0,last:0}});
+  G.valid.forEach(v=>{const w=G.win[v.key],s=m[v.by]||(m[v.by]={id:v.by,name:w.pl.name,n:0,last:0});s.n++;s.last=Math.max(s.last,w.e.at)});
+  ((G.cfg&&G.cfg.roster)||[]).forEach(r=>{const id='p'+r.h;if(!m[id])m[id]={id,name:r.name,n:0,last:9e15}});
+  return Object.values(m).sort((a,b)=>b.n-a.n||a.last-b.last);
+}
+function enterGame(){
+  if(gameMode)return;
+  real={people:S.people,rootId:S.rootId};
+  gameMode=true;document.body.classList.add('gm');$('#gameui').hidden=false;
+  sel=null;known=new Set();G.sig='';G.view=G.id;G.askedSelf=false;G.prevKeys=null;
+  applyGame(true);
+  clearInterval(G.timer);clearInterval(G.tick);
+  G.timer=setInterval(()=>pollGame(false),4000);G.tick=setInterval(updateGameBar,1000);
+  pollGame(true);
+}
+function leaveGame(){
+  if(!gameMode)return;
+  clearInterval(G.timer);clearInterval(G.tick);
+  S.people=real.people;S.rootId=real.rootId;real=null;gameMode=false;
+  document.body.classList.remove('gm');$('#gameui').hidden=true;sel=null;known=new Set();renderAll();
+}
+function applyGame(first){
+  if(!gameMode)return;
+  if(soloMode()){
+    G.solo={};G.players.forEach(pl=>{G.solo[pl.id]=soloGraph(pl)});
+    if(!G.solo[G.id])G.solo[G.id]=soloGraph({id:G.id,name:G.name,entries:G.myDoc.entries,self:G.myDoc.self});
+    if(!G.solo[G.view])G.view=G.id;
+    const cur=G.solo[G.view];
+    G.valid=cur.g.valid;G.win=cur.win;S.people=cur.g.people;S.rootId='root';
+    if(sel&&!S.people[sel])sel=null;
+    renderAll();renderBoard();updateGameBar();if(first&&L)fitAll(false);
+    return;
+  }
+  G.solo=null;
+  const src=(G.tree&&G.tree.people&&Object.keys(G.tree.people).length)?G.tree:{people:real.people,rootId:real.rootId};
+  const nb=normalize({people:gameBase(src.people),rootId:src.rootId});
+  G.win=resolveEntries();
+  const g=buildGameGraph(nb.people,G.win);G.valid=g.valid;
+  S.people=g.people;S.rootId=nb.rootId&&g.people[nb.rootId]?nb.rootId:(Object.keys(g.people)[0]||null);
+  if(sel&&!S.people[sel])sel=null;
+  renderAll();renderBoard();updateGameBar();
+  if(first&&L)fitAll(false);
+  const keys=new Set(G.valid.map(v=>v.key));
+  if(G.prevKeys&&gameLive()){let n=0;G.valid.forEach(v=>{if(!G.prevKeys.has(v.key)&&v.by!==G.id&&n<3){n++;const e=G.win[v.key];toast(`${e.pl.name} הוסיף/ה את ${e.e.first||'אדם'}`)}})}
+  G.prevKeys=keys;
+  maybeSummary();
+}
+function pollGame(force){
+  if(!G.db||!gameMode)return Promise.resolve();
+  if(G.pp)return G.pp;
+  G.pp=(async()=>{
+    try{
+      const [c,t,pl]=await Promise.all([G.db.doc('gm/config').get(),G.db.doc('gm/tree').get(),listColl('gp')]);
+      G.cfg=docData(c);G.tree=docData(t);{const rr=myRoster();if(rr)G.name=rr.name}
+      G.players=G.cfg?pl.map(x=>Object.assign({id:x.id},x.data)).filter(p=>p.gameId===G.cfg.gameId):[];
+      if(G.cfg){
+        const mine=G.players.find(p=>p.id===G.id);
+        if(G.myGid!==G.cfg.gameId){G.myGid=G.cfg.gameId;G.askedSelf=false;G.myDoc={entries:mine&&mine.entries?Object.assign({},mine.entries):{},self:mine&&mine.self?mine.self:null}}
+        if(G.name||G.myDoc.self||Object.keys(G.myDoc.entries).length){
+          const me={id:G.id,name:G.name,gameId:G.cfg.gameId,entries:G.myDoc.entries,self:G.myDoc.self||undefined},ix=G.players.findIndex(p=>p.id===G.id);
+          if(ix>=0)G.players[ix]=Object.assign({},G.players[ix],me);else G.players.push(me);
+        }
+      }
+    }catch(e){console.warn('game poll',e)}
+    G.pp=null;
+    if(!gameMode)return;
+    const sig=JSON.stringify([G.cfg,G.tree&&G.tree.at,G.players.map(p=>[p.id,p.name,Object.keys(p.entries||{}).length,p.updatedAt])]);
+    if(force||sig!==G.sig){G.sig=sig;applyGame(false)}
+    if(soloMode()&&gameLive()&&!G.myDoc.self&&!G.askedSelf&&!modalEl&&G.view===G.id){G.askedSelf=true;selfForm()}
+  })();
+  return G.pp;
+}
+async function gameBoot(){
+  if(gameMode){pollGame(true);return}
+  try{const c=docData(await G.db.doc('gm/config').get());
+    if(c&&c.active&&c.ownerId!==G.id&&!location.hash.slice(1)){setTab('game');toast('יש משחק משפחתי פעיל. מלא כמה שיותר אנשים!')}
+  }catch{}
+}
+async function writeMine(){
+  const d={name:G.name,gameId:G.cfg.gameId,entries:JSON.parse(JSON.stringify(G.myDoc.entries)),updatedAt:Date.now()};if(G.myDoc.self)d.self=JSON.parse(JSON.stringify(G.myDoc.self));await G.db.doc('gp/'+G.id).set(d);
+}
+function fmtClock(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':':'')+pad(m)+':'+pad(s%60)}
+function updateGameBar(){
+  const el=$('#gbar');if(!el)return;
+  const c=G.cfg;
+  if(!c){el.innerHTML='<b>משחק משפחתי</b><span class="st">טרם התחיל</span>';return}
+  const live=gameLive();
+  if(G.wasLive!==undefined&&G.wasLive!==live){G.wasLive=live;renderBoard();if(!live)maybeSummary()}G.wasLive=live;
+  const me=scores().find(s=>s.id===G.id),solo=soloMode(),dm=solo&&c.mode==='depth';
+  const tm=live&&c.endsAt?`<span class="cd">${fmtClock(Math.max(0,Math.round((c.endsAt-Date.now())/1000)))}</span>`:'';
+  const stat=solo?(dm?`דורות: <b>${me?me.n:0}</b> · אנשים: <b>${me?me.sub:0}</b>`:`אנשים: <b>${me?me.n:0}</b> · דורות: <b>${me?me.sub:0}</b>`):`האנשים שלך: <b>${me?me.n:0}</b>`;
+  el.innerHTML=`<b>${esc(c.title||'משחק משפחתי')}</b><span class="st">${live?'פעיל':'הסתיים'}</span>${tm}<span>${stat}</span>`;
+}
+function setupForm(){
+  const hasTree=!!real&&Object.keys(real.people).length>0&&!S.demo;
+  return `<div class="field"><label for="gmTitle">שם המשחק</label><input type="text" id="gmTitle" value="המשחק המשפחתי" maxlength="40"></div>
+  <div class="field"><label for="gmMode">סוג משחק</label><select id="gmMode">
+    <option value="shared" ${hasTree?'selected':'disabled'}>מירוץ על העץ שלי: כולם ממלאים את אותו עץ</option>
+    <option value="depth" ${hasTree?'':'selected'}>כל אחד מעצמו: מי מגיע הכי הרבה דורות אחורה</option>
+    <option value="count">כל אחד מעצמו: מי ממלא הכי הרבה אנשים</option></select></div>
+  <p class="bnote">במירוץ על העץ מנצח מי שמילא הכי הרבה אנשים בענפים החסרים. ב"כל אחד מעצמו" כל שחקן בונה עץ משלו מהשורש, ואפשר לצפות בעצים של האחרים.</p>
+  ${STANDALONE?`<div class="field"><label for="gmCount">כמה משתתפים מוזמנים (0 = פתוח לכולם)</label><input type="number" id="gmCount" min="0" max="30" value="11"></div>
+  <div class="field"><label for="gmNames">שמות המשתתפים (אופציונלי, שורה לכל אחד)</label><textarea id="gmNames" placeholder="דני&#10;רותי&#10;יוסי"></textarea></div>
+  <p class="bnote">כל משתתף יקבל קישור אישי. רק מי שברשימה יכול למלא, והשם שלו נרשם ליד כל אדם שהוסיף.</p>`:''}
+  <div class="field"><label for="gmDur">משך</label><select id="gmDur"><option value="0">ללא הגבלה</option><option value="10">10 דקות</option><option value="30" selected>30 דקות</option><option value="60">שעה</option><option value="1440">יום</option></select></div>
+  <button class="btn primary" data-act="g-start">${ic('trophy')} התחל משחק</button>
+  <p class="bnote">${STANDALONE?'אחרי שתתחיל תקבל קישור לשיתוף עם המשתתפים.':'כדי שאחרים ישחקו, שתף את העמוד מכפתור השיתוף ב־claude.ai והענק הרשאת "תורם".'}</p>`;
+}
+function renderBoard(){
+  const b=$('#board');if(!b)return;
+  const head=`<button class="btn primary" data-act="quiz">${ic('users')} מי מכיר את האחיינים?</button><h3 class="bt">${ic('trophy',19)} משחק משפחתי</h3>`;
+  if(!G.db){b.innerHTML=head+(STANDALONE?'<p class="bnote">כדי להפעיל משחק צריך לחבר שרת Firebase חינמי. ההוראות בקובץ README.md.</p>':'<p class="bnote">המשחק פועל כשהעמוד פתוח ב־claude.ai ומחובר לחשבון.</p>');return}
+  const c=G.cfg,live=gameLive(),owner=!!c&&c.ownerId===G.id;
+  if(!c){
+    b.innerHTML=head+`<p class="bnote">שחקו על העץ המשפחתי. התוצאות מתעדכנות חי אצל כולם.</p>`+setupForm();
+    return;
+  }
+  const solo=soloMode(),dm=solo&&c.mode==='depth';
+  const sc=scores(),mx=Math.max(1,...sc.map(s=>s.n));
+  const rows=sc.length?sc.map((s,i)=>`<div class="prow ${s.id===G.id?'me':''} ${solo&&s.id===G.view?'view':''}" style="--w:${Math.round(s.n/mx*100)}%;--h:${hueOf(s.id)}" ${solo?`data-act="g-view" data-id="${esc(s.id)}" tabindex="0" role="button" title="הצג את העץ שלו"`:''}><span class="rk">${i+1}</span><span class="pn">${esc(s.name)}${s.id===G.id?' (אתה)':''}</span>${solo?`<small>${s.sub} ${dm?'אנשים':'דורות'}</small>`:''}<b>${s.n}</b></div>`).join(''):'<div class="empty">עדיין אין משתתפים. היה הראשון.</div>';
+  const unit=dm?'דורות אחורה':'אנשים';
+  const feed=solo?[]:activity().slice(0,6);
+  const feedHtml=feed.length?`<h3 class="bt" style="font-size:16px">מי הוסיף לאחרונה</h3><div class="feed">${feed.map(l=>`<div><b>${esc(l.by)}</b> הוסיף/ה את ${esc(l.name)} <small>${esc(ago(l.at))}</small></div>`).join('')}</div>`:'';
+  let win='';
+  if(!live&&sc[0]&&sc[0].n>0){const tops=sc.filter(s=>s.n===sc[0].n);win=`<div class="win">${ic('trophy',26)}<div>${tops.length>1?`תיקו בראש: <b>${tops.map(s=>esc(s.name)).join(', ')}</b>`:`<b>${esc(sc[0].name)}</b> ניצח/ה`}<br>עם ${sc[0].n} ${unit}</div></div>`}
+  const intro=!live?'':solo?`<p class="bnote">${dm?'מנצח מי שהגיע הכי הרבה דורות אחורה.':'מנצח מי שמילא הכי הרבה אנשים.'} לחץ על כרטיס מקווקו כדי למלא הורה, סבא או סבתא. לחיצה על שחקן ברשימה מציגה את העץ שלו.</p>`:`<p class="bnote">לחץ על כרטיס מקווקו כדי למלא אבא או אמא. כל אדם שמילאת שווה נקודה.</p>`;
+  let h=head+`<p class="bnote" style="font-weight:600;color:var(--ink)">${solo?(dm?'כל אחד מעצמו: הכי הרבה דורות':'כל אחד מעצמו: הכי הרבה אנשים'):'מירוץ על העץ'}</p>`+intro+win+`<div class="stack">${rows}</div>${feedHtml}${live?'':`<button class="btn sm" data-act="g-summary">${ic('trophy',15)} סיכום ויומן</button>`}
+    <button class="btn sm" data-act="g-name">${G.name?`שם: ${esc(G.name)} · שנה`:'בחר שם'}</button>${solo&&live?`<button class="btn sm" data-act="g-self">הפרטים שלי</button>`:''}`;
+  if(owner&&STANDALONE&&G.room&&(c.roster||[]).length){
+    const tk=rosterLinks();
+    h+=tk.length?`<h3 class="bt" style="font-size:16px">קישורים אישיים</h3>`+tk.map((t,i)=>`<div class="lnk"><span>${esc(t.name)}</span><button class="btn sm" data-act="g-copyn" data-i="${i}">${ic('copy',14)} קישור</button></div>`).join('')+`<button class="btn sm" data-act="g-copyall">העתק את כולם</button>`:'<p class="bnote">הקישורים האישיים נשמרו במכשיר שבו פתחת את המשחק.</p>';
+  }else if(owner&&live&&STANDALONE&&G.room){
+    const link=location.origin+location.pathname+'?room='+G.room;
+    h+=`<div class="field"><label for="gmLink">קישור למשתתפים</label><input type="text" id="gmLink" readonly value="${esc(link)}" style="direction:ltr"></div><button class="btn sm" data-act="g-copy">${ic('copy',16)} העתק קישור</button>`;
+  }
+  if(owner){
+    h+=live?`${solo?'':'<button class="btn sm" data-act="g-refresh">עדכן את העץ שבמשחק</button>'}<button class="btn danger sm" data-act="g-end">סיים משחק</button>`
+      :`${solo?'':`<button class="btn primary" data-act="g-merge">${ic('plus')} הוסף את שנאסף לעץ שלי</button>`}<h3 class="bt" style="font-size:17px;margin-top:6px">משחק חדש</h3>`+setupForm();
+  }else if(!live)h+='<p class="bnote">המשחק הסתיים.</p>';
+  b.innerHTML=h;
+}
+function selfForm(){
+  if(!gameLive()||!soloMode()||!canPlay())return;
+  const s=G.myDoc.self||{first:G.name,last:'',gender:'o',birth:''};
+  const w=modal(`<form id="sf" novalidate><div class="mh"><h2>הפרטים שלך</h2></div><div class="mb">
+    <p class="bnote" style="margin:0">העץ שלך מתחיל ממך. משם ממלאים הורים, סבים וכן הלאה.</p>
+    <div class="g2"><div class="field"><label for="sf-first">שם פרטי</label><input type="text" id="sf-first" value="${esc(s.first)}" autocomplete="off" autofocus></div>
+    <div class="field"><label for="sf-last">שם משפחה</label><input type="text" id="sf-last" value="${esc(s.last)}" autocomplete="off"></div></div>
+    <div class="field"><label>מין</label><div class="seg"><label><input type="radio" name="sg" value="m" ${s.gender==='m'?'checked':''}><span>זכר</span></label><label><input type="radio" name="sg" value="f" ${s.gender==='f'?'checked':''}><span>נקבה</span></label><label><input type="radio" name="sg" value="o" ${s.gender==='m'||s.gender==='f'?'':'checked'}><span>לא צוין</span></label></div></div>
+    <div class="field"><label for="sf-birth">תאריך לידה (אופציונלי)</label><input type="text" id="sf-birth" inputmode="numeric" placeholder="יום/חודש/שנה" value="${esc(toInput(s.birth))}"><div class="hint" id="sh-birth"></div></div>
+  </div><div class="mf"><span class="grow"></span><button type="button" class="btn" data-close>ביטול</button><button class="btn primary" type="submit">התחל</button></div></form>`,{fit:true});
+  const bi=$('#sf-birth',w);enhanceDate(bi,$('#sh-birth',w));bi.addEventListener('input',()=>dateHint(bi,$('#sh-birth',w)));
+  $('#sf',w).onsubmit=async e=>{
+    e.preventDefault();
+    const first=$('#sf-first',w).value.trim();if(!first){$('#sf-first',w).focus();return}
+    const b=parseInput(bi.value);if(!b.ok){toast('יש תאריך שלא הבנתי.');return}
+    G.name=first;try{localStorage.setItem('shorashim.pname',first)}catch{}
+    G.myDoc.self={first,last:$('#sf-last',w).value.trim(),gender:$('input[name=sg]:checked',w).value,birth:b.v};
+    closeModal();
+    try{await writeMine();G.sig='';applyGame(true)}catch(err){toast('לא הצלחתי לשמור. ייתכן שחסרה לך הרשאת "תורם" בעמוד.')}
+  };
+}
+function askName(cb){
+  const w=modal(`<form id="nf" novalidate><div class="mh"><h2>איך לקרוא לך במשחק?</h2></div><div class="mb"><div class="field"><label for="nm-in">שם</label><input type="text" id="nm-in" maxlength="24" value="${esc(G.name)}" autocomplete="off" autofocus></div></div>
+  <div class="mf"><span class="grow"></span><button type="button" class="btn" data-close>ביטול</button><button class="btn primary" type="submit">המשך</button></div></form>`);
+  $('#nf',w).onsubmit=e=>{e.preventDefault();const v=$('#nm-in',w).value.trim();if(!v)return;
+    G.name=v;try{localStorage.setItem('shorashim.pname',v)}catch{}
+    closeModal();
+    if(G.cfg&&G.db)writeMine().catch(()=>{}).then(()=>pollGame(true));
+    if(cb)cb();};
+}
+function gameForm(id){
+  if(!gameLive()){toast('המשחק לא פעיל כרגע.');return}
+  if(!canPlay()){toast('הקישור שלך לא ברשימת המשתתפים. בקש קישור אישי מבעל המשחק.');return}
+  if(soloMode()&&G.view!==G.id){toast('זה העץ של שחקן אחר. חזור לעץ שלך כדי למלא.');return}
+  if(soloMode()&&!G.myDoc.self){selfForm();return}
+  if(!G.name){askName(()=>gameForm(id));return}
+  const p=P()[id];if(!p)return;
+  const edit=!p.slot,i=id.lastIndexOf('~'),cid=edit?id.slice(0,i):p.childId,role=edit?id.slice(i+1):p.role,child=P()[cid];
+  if(edit&&p.by!==G.id)return;
+  const ex=edit?(G.myDoc.entries[id]||{}):{};
+  const def=Object.assign({first:'',last:role==='a'&&child?child.last:'',birth:'',death:'',dead:false,place:''},ex);
+  const rl=role==='a'?'אבא':'אמא';
+  const w=modal(`<form id="gf" novalidate>
+   <div class="mh"><h2>${edit?'עריכת':'מילוי'} ${rl} של ${esc(child?fullName(child):'')}</h2><button type="button" class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div>
+   <div class="mb">
+    <div class="g2"><div class="field"><label for="gf-first">שם פרטי</label><input type="text" id="gf-first" value="${esc(def.first)}" autocomplete="off" autofocus></div>
+    <div class="field"><label for="gf-last">שם משפחה</label><input type="text" id="gf-last" value="${esc(def.last)}" autocomplete="off"></div></div>
+    <div class="field"><label for="gf-birth">תאריך לידה (אופציונלי)</label><input type="text" id="gf-birth" inputmode="numeric" placeholder="יום/חודש/שנה" value="${esc(toInput(def.birth))}"><div class="hint" id="gh-birth"></div></div>
+    <label class="check"><input type="checkbox" id="gf-dead" ${def.dead?'checked':''}> ${role==='a'?'נפטר':'נפטרה'}</label>
+    <div class="field" id="gdBox" ${def.dead?'':'hidden'}><label for="gf-death">תאריך פטירה</label><input type="text" id="gf-death" inputmode="numeric" placeholder="יום/חודש/שנה" value="${esc(toInput(def.death))}"><div class="hint" id="gh-death"></div></div>
+    <div class="field"><label for="gf-place">מקום לידה</label><input type="text" id="gf-place" value="${esc(def.place)}" autocomplete="off"></div>
+   </div>
+   <div class="mf"><span class="grow"></span><button type="button" class="btn" data-close>ביטול</button><button type="submit" class="btn primary">${ic('check')} ${edit?'שמירה':'הוספה לעץ'}</button></div></form>`);
+  [['gf-birth','gh-birth'],['gf-death','gh-death']].forEach(([a,h])=>{const x=$('#'+a,w),y=$('#'+h,w);enhanceDate(x,y);x.addEventListener('input',()=>dateHint(x,y))});
+  $('#gf-dead',w).onchange=e=>{$('#gdBox',w).hidden=!e.target.checked};
+  $('#gf',w).addEventListener('submit',async e=>{
+    e.preventDefault();
+    const first=$('#gf-first',w).value.trim();
+    if(!first){$('#gf-first',w).classList.add('bad');$('#gf-first',w).focus();return}
+    const b=parseInput($('#gf-birth',w).value),d=parseInput($('#gf-death',w).value);
+    if(!b.ok||!d.ok){toast('יש תאריך שלא הבנתי. תקן אותו ונסה שוב.');return}
+    const dead=$('#gf-dead',w).checked;
+    const entry={first,last:$('#gf-last',w).value.trim(),birth:b.v,dead,death:dead?d.v:'',place:$('#gf-place',w).value.trim(),at:ex.at||Date.now()};
+    closeModal();await saveEntry(id,entry);
+  });
+}
+async function saveEntry(key,entry){
+  await pollGame(true);
+  const w=G.win[key];
+  if(w&&w.pl.id!==G.id){toast('מישהו הקדים אותך בכרטיס הזה. נסה כרטיס אחר.');return}
+  if(!gameLive()){toast('המשחק הסתיים.');return}
+  if(!canPlay()){toast('הקישור שלך לא ברשימת המשתתפים.');return}
+  const prev=JSON.parse(JSON.stringify(G.myDoc.entries));
+  G.myDoc.entries[key]=entry;
+  try{await writeMine();G.sig='';applyGame();toast(`${entry.first} נוסף/ה לעץ. הנקודה שלך.`)}
+  catch(e){G.myDoc.entries=prev;applyGame();toast('לא הצלחתי לשמור. ייתכן שחסרה לך הרשאת "תורם" בעמוד.')}
+}
+async function startGame(){
+  if((($('#gmMode')||{value:'shared'}).value)==='shared'&&!(real&&Object.keys(real.people).length)){toast('מירוץ על העץ דורש עץ עם לפחות אדם אחד.');return}
+  if(STANDALONE&&(!G.room||(G.cfg&&G.cfg.ownerId!==G.id))){G.room=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,6);try{localStorage.setItem('shorashim.room',G.room)}catch{}}
+  const people=JSON.parse(JSON.stringify(real.people));Object.values(people).forEach(p=>{p.notes='';if(STANDALONE&&String(p.photo).startsWith('data:'))p.photo=''});
+  const mode=($('#gmMode')||{value:'shared'}).value,mins=+($('#gmDur')||{value:30}).value,title=(($('#gmTitle')||{value:''}).value.trim())||'המשחק המשפחתי',now=Date.now(),gid='g'+now;
+  let roster=[],toks=[];
+  if(STANDALONE){
+    const n=Math.max(0,Math.min(30,parseInt(($('#gmCount')||{value:0}).value,10)||0));
+    const names=(($('#gmNames')||{value:''}).value).split('\n').map(s=>s.trim()).filter(Boolean);
+    for(let i=0;i<n;i++){const tok=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8),name=(names[i]||('משתתף '+(i+1))).slice(0,24);toks.push({tok,name});roster.push({h:await hashTok(tok),name})}
+  }
+  try{
+    if(mode==='shared')await G.db.doc('gm/tree').set({people,rootId:real.rootId,at:now});
+    await G.db.doc('gm/config').set({active:true,gameId:gid,startedAt:now,endsAt:mins?now+mins*60000:null,ownerId:G.id,title,mode,roster});
+    if(toks.length){try{localStorage.setItem('shorashim.roster.'+gid,JSON.stringify(toks))}catch{}}
+    G.myGid=null;G.myDoc={entries:{}};
+    await pollGame(true);toast(toks.length?'המשחק התחיל. קישורים אישיים מוכנים בלוח הניקוד.':'המשחק התחיל. עכשיו שתף את הקישור.');
+  }catch(e){console.warn(e);toast('לא הצלחתי לפתוח משחק. רק בעל העמוד יכול לפתוח משחק.')}
+}
+async function endGame(){
+  try{await G.db.doc('gm/config').set(Object.assign({},G.cfg,{active:false,endedAt:Date.now()}));await pollGame(true);toast('המשחק הסתיים.')}catch{toast('לא הצלחתי לסיים את המשחק.')}
+}
+async function refreshTree(){
+  const people=JSON.parse(JSON.stringify(real.people));Object.values(people).forEach(p=>{p.notes='';if(STANDALONE&&String(p.photo).startsWith('data:'))p.photo=''});
+  try{await G.db.doc('gm/tree').set({people,rootId:real.rootId,at:Date.now()});await pollGame(true);toast('העץ שבמשחק עודכן.')}catch{toast('לא הצלחתי לעדכן.')}
+}
+function mergeGame(){
+  const n=G.valid.length;
+  if(!n){toast('לא נאספו אנשים במשחק הזה.');return}
+  confirmBox('להוסיף לעץ שלך?',`${n} אנשים שנאספו במשחק יתווספו לעץ הפרטי שלך.`,'הוספה',()=>{
+    const rp=real.people,added=[];
+    G.valid.forEach(v=>{
+      if(rp[v.key])return;
+      const i=v.key.lastIndexOf('~'),c=rp[v.key.slice(0,i)],e=G.win[v.key]&&G.win[v.key].e,g=v.key.slice(i+1)==='a'?'m':'f';
+      if(!c||!e)return;
+      const old=c.parents.map(x=>rp[x]).find(x=>x&&x.unknown&&x.gender!==oppG(g));
+      if(!old&&c.parents.length>=2)return;
+      const p=newPerson({id:v.key,first:e.first||'',last:e.last||'',gender:g,birth:e.birth||'',death:e.death||'',dead:!!e.dead,place:e.place||''});
+      rp[v.key]=p;
+      if(old){
+        p.parents=old.parents;p.spouses=old.spouses;delete rp[old.id];
+        const sw=x=>x===old.id?p.id:x;Object.values(rp).forEach(q=>{q.parents=q.parents.map(sw);q.spouses=q.spouses.map(sw)});
+      }else{const other=c.parents[0];c.parents.push(p.id);if(other&&rp[other])link2(p,rp[other])}
+      added.push(p);
+    });
+    setTab('tree');added.forEach(ensureParents);persist();renderAll();toast(`${added.length} אנשים נוספו לעץ שלך.`);
+  });
+}
+
+/* ---------- main render ---------- */
+function renderAll(){
+  EV=buildEvents();
+  renderTree();
+  if(sel&&!P()[sel])sel=null;
+  renderPanel();
+  if(tab==='calendar')renderCal();
+  updateBell();
+  if(homeStep==='hero'&&!gameMode)showHome();
+  $('#brandMark').innerHTML=ic('tree',20);
+  $('#tabTree').innerHTML=ic('tree',17)+'<span>העץ</span>';
+  $('#tabCal').innerHTML=ic('cal',17)+'<span>לוח שנה</span>';
+  $('#tabGame').innerHTML=ic('trophy',17)+'<span>משחק</span>';
+  $('#btnSet').innerHTML=ic('sliders');
+  $$('.zoomctl .icon-btn').forEach(b=>{const m={'zoom-in':'plus','zoom-out':'minus',fit:'fit',me:'target'}[b.dataset.act];b.innerHTML=ic(m)});
+}
+function setTab(t){
+  hideHome();
+  tab=t;$('#viewTree').classList.toggle('on',t==='tree'||t==='game');$('#viewCal').classList.toggle('on',t==='calendar');
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+  if(t==='game'){if(!gameMode)enterGame()}else if(gameMode)leaveGame();
+  if(t==='calendar')renderCal();
+}
+function gotoPerson(id){closeModal();if(!gameMode)setTab('tree');select(id,{focus:true})}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');
+  if(!a){const c=e.target.closest('.card');if(c&&!dragMoved){select(c.dataset.id)}else if(!dragMoved&&e.target.closest('#viewport')&&!c&&sel){select(null)}
+    if(!e.target.closest('.searchbox'))$('#results').classList.remove('open');return}
+  const act=a.dataset.act,id=a.dataset.id;
+  if(dragMoved&&a.closest('#viewport'))return;
+  if(SH.guest&&act==='home')return;
+  if(SH.guest&&SH.role!=='edit'&&['add','add-kids','edit','del','photo'].includes(act))return;
+  switch(act){
+    case'add':e.stopPropagation();openForm({kind:a.dataset.kind,baseId:id});break;
+    case'add-kids':e.stopPropagation();openKidsForm(id);break;
+    case'edit':openForm({id});break;
+    case'del':{const p=P()[id];confirmBox(`למחוק את ${fullName(p)}?`,'הקשרים של האדם יוסרו. קרובים שהיו מחוברים לעץ רק דרכו יוצגו בנפרד.','מחיקה',()=>{
+      undoSnap=JSON.stringify(payload());removePerson(id);persist();renderAll();
+      toast(`${fullName(p)} נמחק/ה.`,{label:'ביטול',fn:()=>{S=normalize(JSON.parse(undoSnap));persist();renderAll()}});});break}
+    case'home':if(gameMode)setTab('tree');showHome();break;
+    case'home-create':showHome('create');break;
+    case'home-back':showHome();break;
+    case'home-open':hideHome();break;
+    case'quiz':openQuiz();break;
+    case'setroot':S.rootId=id;S.isMe=true;persist();renderAll();toast('הנקודה שממנה העץ מתחיל עודכנה.');break;
+    case'goto':gotoPerson(id);break;
+    case'close-panel':select(null);break;
+    case'photo':{if(gameMode)break;const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const pend=await processImage(file);const p=P()[sel];p.photo=pend.dataUrl;renderAll();const url=await uploadPhoto(pend);p.photo=url;persist();renderAll()}catch{toast('לא הצלחתי לקרוא את התמונה.')}};f.click();break}
+    case'zoom-in':zoomBy(1.25);break;case'zoom-out':zoomBy(1/1.25);break;
+    case'fit':fitAll(true);break;
+    case'me':if(L&&L.nodes[S.rootId]){const n=L.nodes[S.rootId];centerOn(n.x+CW/2,n.y+CH/2,.95,true)}break;
+    case'demo':loadDemo();renderAll();hideHome();break;
+    case'leave-demo':leaveDemo();renderAll();showHome(Object.keys(S.people).length?undefined:'create');break;
+    case'calday':{cal.sel=new Date(+a.dataset.t);if(cal.sel<cal.start||cal.sel>=nextHebStart(cal.start))cal.start=hebMonthStart(cal.sel);renderCal();break}
+    case'cal-prev':cal.start=hebMonthStart(addDays(cal.start,-1));renderCal();break;
+    case'cal-next':cal.start=nextHebStart(cal.start);renderCal();break;
+    case'cal-today':{const t=todayD();cal={start:hebMonthStart(t),sel:t};renderCal();break}
+    case'open-cal':closeModal();setTab('calendar');break;
+    case'gedit':gameForm(id);break;
+    case'gdel':confirmBox('למחוק את האדם שמילאת?','הוא יוסר מהמשחק והנקודה שלו תיעלם.','מחיקה',async()=>{const prev={...G.myDoc.entries};delete G.myDoc.entries[id];try{await writeMine();select(null);applyGame()}catch{G.myDoc.entries=prev;toast('לא הצלחתי למחוק.')}});break;
+    case'g-start':startGame();break;case'g-end':endGame();break;case'g-refresh':refreshTree();break;case'g-merge':mergeGame();break;case'g-name':askName();break;
+    case'g-self':selfForm();break;
+    case'g-summary':showSummary();break;
+    case'g-copyn':{const tk=rosterLinks()[+a.dataset.i];if(tk)copyText(linkFor(tk));break}
+    case'g-copyall':copyText(rosterLinks().map(t=>`${t.name}: ${linkFor(t)}`).join('\n'));break;
+    case'g-view':G.view=id;G.sig='';applyGame(true);break;
+    case'g-copy':{const l=$('#gmLink');if(l){l.select();try{navigator.clipboard.writeText(l.value).then(()=>toast('הקישור הועתק.'),()=>toast('סמן והעתק את הקישור.'))}catch{toast('סמן והעתק את הקישור.')}}break}
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(modalEl)closeModal();else if(sel)select(null)}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.brand')){e.preventDefault();e.target.click()}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card,.rem[data-goto]')){e.preventDefault();e.target.matches('.card')?select(e.target.dataset.id):gotoPerson(e.target.dataset.id)}
+});
+$$('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$('#btnBell').onclick=()=>showReminders(false);
+$('#btnSet').onclick=openSettings;
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='tree'||h==='calendar'||h==='game')&&h!==tab)setTab(h)});
+
+/* search */
+const sIn=$('#search'),sRes=$('#results');
+sIn.addEventListener('input',()=>{
+  const q=sIn.value.trim();if(!q){sRes.classList.remove('open');return}
+  const m=Object.values(P()).filter(p=>!p.unknown&&fullName(p).includes(q)).slice(0,8);
+  sRes.innerHTML=m.length?m.map(p=>`<button data-act="search-go" data-id="${p.id}"><span>${esc(fullName(p))}</span><small>${esc(lifeLine(p))}</small></button>`).join(''):'<div class="hint" style="padding:8px">לא נמצא אדם בשם הזה.</div>';
+  sRes.classList.add('open');
+});
+sRes.addEventListener('click',e=>{const b=e.target.closest('[data-act=search-go]');if(b){sRes.classList.remove('open');sIn.value='';gotoPerson(b.dataset.id)}});
+
+/* pan & zoom */
+let dragMoved=false;const ptrs=new Map();let pan=null,pinch=null;
+function zoomAt(cx,cy,f){const k=Math.min(2.4,Math.max(.12,view.k*f));const r=k/view.k;view.x=cx-(cx-view.x)*r;view.y=cy-(cy-view.y)*r;view.k=k;applyView(false)}
+function zoomBy(f){const {w,h}=vpSize();world.classList.add('anim');zoomAt(w/2,h/2,f);applyView(true)}
+vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();
+  if(e.ctrlKey||Math.abs(e.deltaY)>0&&!e.shiftKey){zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))}},{passive:false});
+vp.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.add'))return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});dragMoved=false;
+  if(ptrs.size===1)pan={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,captured:false};
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};pan=null;dragMoved=true}
+});
+vp.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=vp.getBoundingClientRect();
+    zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,d/pinch.d);pinch.d=d;return}
+  if(pan){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;
+    if(!pan.captured&&Math.hypot(dx,dy)>6){pan.captured=true;dragMoved=true;vp.setPointerCapture(e.pointerId);vp.classList.add('panning')}
+    if(pan.captured){view.x=pan.vx+dx;view.y=pan.vy+dy;applyView(false)}}
+});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){pan=null;vp.classList.remove('panning');setTimeout(()=>{dragMoved=false},0)}};
+vp.addEventListener('pointerup',endPtr);vp.addEventListener('pointercancel',endPtr);
+window.addEventListener('resize',()=>{if(sel)focusPerson(sel,false)});
+
+/* ---------- sharing: personal links, blocking, approval ---------- */
+// נדרשים Firebase (Firestore + Anonymous Authentication) והכללים שבקובץ firestore.rules
+const canShare=()=>!!(FB.projectId&&FB.apiKey&&/^https?:$/.test(location.protocol));
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>(b%36).toString(36)).join('');
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let idTok=null,idExp=0,uidNow='';
+async function authToken(){
+  if(idTok&&Date.now()<idExp)return idTok;
+  const saved=lsGet('shorashim.auth'),key=encodeURIComponent(FB.apiKey);
+  const r=saved
+    ?await fetch(`https://securetoken.googleapis.com/v1/token?key=${key}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(saved.refresh)})
+    :await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+  if(!r.ok)throw new Error('auth '+r.status);
+  const d=await r.json();
+  idTok=d.id_token||d.idToken;uidNow=d.user_id||d.localId;idExp=Date.now()+((+(d.expires_in||d.expiresIn)||3600)-60)*1000;
+  lsSet('shorashim.auth',{refresh:d.refresh_token||d.refreshToken,uid:uidNow});
+  return idTok;
+}
+const docRoot=()=>`projects/${FB.projectId}/databases/(default)/documents`;
+async function api(method,path,body){
+  const t=await authToken();
+  const r=await fetch(`https://firestore.googleapis.com/v1/${docRoot()}${path}`,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:body?JSON.stringify(body):undefined});
+  if(!r.ok){const e=new Error('firestore '+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+const dec=d=>Object.assign(fsDec({mapValue:{fields:d.fields||{}}}),{_id:d.name.split('/').pop()});
+const getDoc=async p=>{try{return dec(await api('GET','/'+p))}catch(e){if(e.status===404)return null;throw e}};
+async function listDocs(p){
+  let out=[],page='';
+  do{const d=await api('GET',`/${p}?pageSize=300${page?'&pageToken='+encodeURIComponent(page):''}`);out=out.concat((d.documents||[]).map(dec));page=d.nextPageToken||''}while(page);
+  return out;
+}
+const wSet=(p,obj,mask)=>Object.assign({update:{name:`${docRoot()}/${p}`,fields:fsEnc(obj).mapValue.fields}},mask?{updateMask:{fieldPaths:Object.keys(obj)}}:{});
+const wDel=p=>({delete:`${docRoot()}/${p}`});
+const wBump=id=>Object.assign(wSet('trees/'+id,{},true),{updateTransforms:[{fieldPath:'rev',setToServerValue:'REQUEST_TIME'}]});
+const commit=writes=>api('POST',':commit',{writes});
+
+const ID_RE=/^[\w~-]{1,60}$/;
+// כל מה שמגיע מהשרת עובר ניקוי לפני שמציגים אותו
+function cleanPerson(p,id){
+  const s=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+  const d=v=>/^\d{4}(-\d{2}){0,2}$/.test(v||'')?v:'';
+  const ids=(a,n)=>(Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&ID_RE.test(x)).slice(0,n);
+  const o={id,first:s(p.first,200),last:s(p.last,200),gender:['m','f','o'].includes(p.gender)?p.gender:'o',birth:d(p.birth),death:d(p.death),dead:!!p.dead,place:s(p.place,200),marriage:d(p.marriage),notes:s(p.notes,20000),photo:safeImg(p.photo),mute:!!p.mute,unknown:!!p.unknown,parents:ids(p.parents,2),spouses:ids(p.spouses,30)};
+  if(['parent','spouse','child'].includes(p.ph))o.ph=p.ph;
+  return o;
+}
+const sig=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(a>>>0).toString(36)+(b>>>0).toString(36)+s.length};
+const personSig=(p,id)=>p?sig(JSON.stringify(cleanPerson(p,id))):undefined;
+
+const SH={guest:false,id:'',token:'',role:'',approval:false,rev:null,base:{},remote:{},meta:'',pending:[],busy:false,again:false,dead:false};
+const shareId=()=>SH.guest?SH.id:(S.share&&ID_RE.test(S.share.id||'')?S.share.id:'');
+const metaOf=()=>({name:S.name||'',rootId:S.rootId||'',isMe:S.isMe!==false});
+
+function diffPeople(){
+  const ids=new Set([...Object.keys(SH.base),...Object.keys(P())]);
+  return [...ids].filter(i=>ID_RE.test(i)&&personSig(P()[i],i)!==SH.base[i]);
+}
+// הצעה לאישור: רק מה שהשתנה, כדי ששתי הצעות לא ידרסו זו את זו
+function buildChange(id){
+  const now=P()[id]&&cleanPerson(P()[id],id),was=SH.remote[id];
+  if(!now)return{id,remove:true};
+  if(!was)return{id,person:now};
+  const c={id,set:{},add:{},del:{}};
+  Object.keys(now).forEach(k=>{
+    if(k==='parents'||k==='spouses'){const a=now[k].filter(x=>!was[k].includes(x)),d=was[k].filter(x=>!now[k].includes(x));if(a.length)c.add[k]=a;if(d.length)c.del[k]=d}
+    else if(k!=='id'&&now[k]!==was[k])c.set[k]=now[k];
+  });
+  if(was.ph&&!now.ph)c.set.ph='';
+  return c;
+}
+function applyChange(c){
+  if(!c||!ID_RE.test(c.id||''))return;
+  if(c.remove){if(P()[c.id])removePerson(c.id);return}
+  if(c.person){P()[c.id]=cleanPerson(c.person,c.id);return}
+  const p=P()[c.id];if(!p)return;
+  const n=Object.assign({},p,c.set||{});
+  ['parents','spouses'].forEach(k=>{const del=(c.del&&c.del[k])||[];n[k]=[...new Set([...p[k].filter(x=>!del.includes(x)),...((c.add&&c.add[k])||[])])]});
+  P()[c.id]=cleanPerson(n,c.id);
+}
+
+async function pull(){
+  const id=shareId(),meta=await getDoc('trees/'+id);
+  if(!meta){const e=new Error('missing');e.status=404;throw e}
+  SH.approval=!!meta.approval;
+  if(meta.rev&&meta.rev===SH.rev)return;
+  const remote={};
+  (await listDocs(`trees/${id}/people`)).forEach(d=>{if(ID_RE.test(d._id))remote[d._id]=cleanPerson(d,d._id)});
+  const merged={};let changed=false;
+  new Set([...Object.keys(P()),...Object.keys(remote)]).forEach(i=>{
+    const mine=P()[i],theirs=remote[i];
+    const keepMine=SH.role!=='view'&&personSig(mine,i)!==SH.base[i];
+    const pick=keepMine?mine:(mine&&theirs&&personSig(mine,i)===personSig(theirs,i)?mine:theirs&&cleanPerson(theirs,i));
+    if(pick!==mine)changed=true;
+    if(pick)merged[i]=pick;
+  });
+  SH.remote=remote;SH.base={};Object.keys(remote).forEach(i=>SH.base[i]=personSig(remote[i],i));
+  SH.rev=meta.rev||null;
+  if(SH.guest){
+    const name=String(meta.name||'').slice(0,60);
+    if(name!==S.name||!S.rootId){S.name=name;S.isMe=false;changed=true}
+    if(!merged[S.rootId]){S.rootId=merged[meta.rootId]?meta.rootId:Object.keys(merged)[0]||null;changed=true}
+  }
+  if(changed){
+    const first=!L;
+    S.people=normalize({people:merged,rootId:S.rootId}).people;
+    if(!S.people[S.rootId])S.rootId=Object.keys(S.people)[0]||null;
+    renderAll();if(first&&L)fitAll(false);
+    if(!SH.guest)lsSet(LS,payload());
+  }
+}
+async function push(){
+  const id=shareId();if(SH.role==='view')return;
+  const ids=diffPeople();
+  if(SH.guest&&SH.approval){
+    if(!ids.length)return;
+    await commit([wSet(`trees/${id}/pending/${rnd(20)}`,{token:SH.token,at:Date.now(),changes:ids.map(buildChange)})]);
+    toast('נשלח לאישור. זה יופיע באילן אחרי שבעל האילן יאשר.');
+    S.people={};SH.base={};SH.rev=null;await pull();return; // חוזרים למה שכבר אושר
+  }
+  const meta=JSON.stringify(metaOf()),metaChanged=!SH.guest&&meta!==SH.meta;
+  if(!ids.length&&!metaChanged)return;
+  let batch=[],size=0;
+  const flush=async()=>{if(batch.length){await commit(batch.concat(wBump(id)));batch=[];size=0}};
+  for(const i of ids){
+    const p=P()[i]&&cleanPerson(P()[i],i),len=p?JSON.stringify(p).length:100;
+    if(batch.length>=200||size+len>3e6)await flush();
+    batch.push(p?wSet(`trees/${id}/people/${i}`,p):wDel(`trees/${id}/people/${i}`));size+=len;
+  }
+  await flush();
+  if(metaChanged){await commit([wSet('trees/'+id,metaOf(),true),wBump(id)]);SH.meta=meta}
+  ids.forEach(i=>{if(P()[i]){SH.base[i]=personSig(P()[i],i);SH.remote[i]=cleanPerson(P()[i],i)}else{delete SH.base[i];delete SH.remote[i]}});
+}
+async function sync(){
+  const id=shareId();
+  if(!id||SH.dead||S.demo||gameMode||!canShare())return;
+  if(modalEl)return;            // לא מחליפים נתונים בזמן שממלאים שאלון
+  if(SH.busy){SH.again=true;return}
+  SH.busy=true;
+  try{
+    await pull();await push();
+    if(!SH.guest){
+      lsSet('shorashim.sync.'+id,{base:SH.base,meta:SH.meta});
+      SH.pending=await listDocs(`trees/${id}/pending`);updateShareBadge();
+    }
+    setSync(true,SH.role==='view'?'צפייה בלבד':'משותף ומעודכן');
+  }catch(e){
+    if(SH.guest&&(e.status===403||e.status===404))blockedScreen();
+    else{console.warn('share sync',e);setSync(false,'אין חיבור לשרת')}
+  }
+  SH.busy=false;
+  if(SH.again){SH.again=false;sync()}
+}
+function blockedScreen(){
+  SH.dead=true;S.people={};S.rootId=null;sel=null;closeModal();renderAll();
+}
+function updateShareBadge(){
+  const n=SH.pending.length;
+  $('#btnShare').innerHTML=ic('share')+(n?`<span class="badge-n">${n}</span>`:'');
+}
+
+async function ensureShared(){
+  if(S.share)return;
+  await authToken();
+  const id=rnd(20);
+  await commit([wSet('trees/'+id,Object.assign({owner:uidNow,approval:false},metaOf())),]);
+  S.share={id};SH.base={};SH.remote={};SH.rev=null;SH.meta=JSON.stringify(metaOf());
+  persist();await push();
+}
+const linkUrl=t=>`${location.origin}${location.pathname}?tree=${shareId()}&k=${t}`;
+function describeChanges(changes){
+  const name=c=>{const p=c.person||P()[c.id];if(!p)return'';const n=cleanPerson(Object.assign({},p,c.set||{}),c.id);return n.unknown?'':`${n.first} ${n.last}`.trim()};
+  const list=Array.isArray(changes)?changes:[],out=[];
+  const added=list.filter(c=>c.person),filled=list.filter(c=>c.set&&Object.keys(c.set).length),removed=list.filter(c=>c.remove);
+  const part=(label,arr)=>{const names=arr.map(name).filter(Boolean),empty=arr.length-names.length;if(arr.length)out.push(`${label}: ${names.join(', ')}${empty?`${names.length?' ועוד ':''}${empty} כרטיסים ריקים`:''}`)};
+  part('הוספה',added);part('עדכון',filled);part('מחיקה',removed);
+  return out.join(' · ')||'שינוי בקשרים';
+}
+async function openShare(){
+  if(!canShare()){
+    modal(`<div class="mh"><h2>שיתוף האילן</h2><button class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div><div class="mb"><p style="margin:0">כדי ליצור קישורים שאחרים יוכלו לפתוח, צריך פעם אחת לחבר שרת Firebase חינמי ולהעלות את האתר לאינטרנט. ההוראות נמצאות בקובץ README.md.</p></div>`);
+    return;
+  }
+  if(S.demo){toast('זה עץ לדוגמה. צור אילן משלך כדי לשתף.');return}
+  if(!Object.keys(P()).length){toast('צור קודם אילן.');return}
+  const w=modal(`<div class="mh"><h2>שיתוף האילן</h2><button class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div><div class="mb" id="shBody"><p style="margin:0">טוען…</p></div>`,{wide:true});
+  const body=$('#shBody',w);
+  let links=[];
+  const fail=e=>{console.warn('share',e);toast(e&&e.status===403?'אין הרשאה. הקישורים מנוהלים מהמכשיר שבו נוצרו, וצריך לעדכן את כללי Firebase.':'לא הצלחתי להתחבר לשרת. נסה שוב.')};
+  const load=async()=>{
+    const id=shareId();
+    const [meta,ls,pend]=await Promise.all([getDoc('trees/'+id),listDocs(`trees/${id}/links`),listDocs(`trees/${id}/pending`)]);
+    SH.approval=!!(meta&&meta.approval);links=ls.filter(l=>ID_RE.test(l._id)).sort((a,b)=>(a.at||0)-(b.at||0));SH.pending=pend.sort((a,b)=>(a.at||0)-(b.at||0));
+    updateShareBadge();draw();
+  };
+  // אם ההעתקה נחסמת, הקישור מוצג בתוך אותו חלון
+  const copyLink=async url=>{
+    try{await navigator.clipboard.writeText(url);toast('הקישור הועתק.');return}catch{}
+    let f=$('#shUrl',body);
+    if(!f){body.insertAdjacentHTML('afterbegin','<div class="field"><label for="shUrl">העתק את הקישור</label><input type="text" id="shUrl" readonly style="direction:ltr"></div>');f=$('#shUrl',body)}
+    f.value=url;f.focus();f.select();
+  };
+  const who=t=>{const l=links.find(x=>x._id===t);return l?String(l.name):'קישור לא ידוע'};
+  const draw=()=>{
+    body.innerHTML=`
+    ${SH.pending.length?`<div class="setrow"><div class="lbl">ממתינים לאישור שלך</div>${SH.pending.map((x,i)=>`<div class="lnk"><span><b>${esc(who(x.token))}</b><br><small>${esc(describeChanges(x.changes))}</small></span><span class="acts"><button class="btn primary sm" data-ok="${i}">אשר</button><button class="btn danger sm" data-no="${i}">דחה</button></span></div>`).join('')}</div>`:''}
+    <div class="setrow"><label class="check"><input type="checkbox" id="shAppr" ${SH.approval?'checked':''}> כל הוספה או שינוי צריכים אישור שלי</label></div>
+    <div class="setrow"><div class="lbl">קישור חדש</div>
+      <div class="field"><label for="shName">למי הקישור?</label><input type="text" id="shName" maxlength="40" placeholder="למשל: דודה רחל" autocomplete="off"></div>
+      <div class="seg"><label><input type="radio" name="shRole" value="view" checked><span>צפייה בלבד</span></label><label><input type="radio" name="shRole" value="edit"><span>צפייה וכתיבה</span></label></div>
+      <button class="btn primary" id="shAdd">${ic('plus')} צור קישור והעתק</button></div>
+    <div class="setrow"><div class="lbl">הקישורים שיצרת</div>${links.length?links.map((l,i)=>`<div class="lnk ${l.blocked?'off':''}"><span><b>${esc(l.name)}</b><br><small>${l.role==='edit'?'צפייה וכתיבה':'צפייה בלבד'}${l.blocked?' · חסום':''}</small></span><span class="acts">${l.blocked?'':`<button class="btn sm" data-copy="${i}">${ic('copy',14)} העתק</button>`}<button class="btn sm ${l.blocked?'':'danger'}" data-block="${i}">${l.blocked?'בטל חסימה':'חסום'}</button></span></div>`).join(''):'<p>עדיין אין קישורים.</p>'}</div>`;
+    const id=shareId(),run=fn=>async e=>{const b=e.currentTarget;b.disabled=true;try{await fn()}catch(err){fail(err);b.disabled=false}};
+    $('#shAppr',body).onchange=run(async()=>{await commit([wSet('trees/'+id,{approval:$('#shAppr',body).checked},true)]);await load()});
+    $('#shAdd',body).onclick=run(async()=>{
+      const name=$('#shName',body).value.trim()||'קישור '+(links.length+1),role=$('input[name=shRole]:checked',body).value,t=rnd(24);
+      await commit([wSet(`trees/${id}/links/${t}`,{name,role,blocked:false,at:Date.now()})]);
+      await load();await copyLink(linkUrl(t));
+    });
+    $$('[data-copy]',body).forEach(b=>b.onclick=()=>copyLink(linkUrl(links[+b.dataset.copy]._id)));
+    $$('[data-block]',body).forEach(b=>b.onclick=run(async()=>{const l=links[+b.dataset.block];await commit([wSet(`trees/${id}/links/${l._id}`,{blocked:!l.blocked},true)]);await load()}));
+    $$('[data-ok]',body).forEach(b=>b.onclick=run(async()=>{
+      const x=SH.pending[+b.dataset.ok];
+      (Array.isArray(x.changes)?x.changes:[]).forEach(applyChange);
+      S.people=normalize({people:P(),rootId:S.rootId}).people;
+      persist();renderAll();await push();await commit([wDel(`trees/${id}/pending/${x._id}`)]);await load();toast('אושר ונוסף לאילן.');
+    }));
+    $$('[data-no]',body).forEach(b=>b.onclick=run(async()=>{await commit([wDel(`trees/${id}/pending/${SH.pending[+b.dataset.no]._id}`)]);await load()}));
+  };
+  try{await ensureShared();await load()}catch(e){fail(e);body.innerHTML='<p style="margin:0">לא הצלחתי להתחבר לשרת. בדוק את החיבור ואת ההגדרות לפי README.md.</p>'}
+}
+
+async function startGuest(id,token){
+  Object.assign(SH,{guest:true,id,token,role:'view'});
+  S.people={};S.rootId=null;S.name='';S.share=null;
+  document.body.classList.add('guest','ro');
+  renderAll();
+  try{
+    await authToken();
+    const link=await getDoc(`trees/${id}/links/${token}`);
+    if(!link||link.blocked){blockedScreen();return}
+    await commit([wSet(`trees/${id}/members/${uidNow}`,{token})]);
+    SH.role=link.role==='edit'?'edit':'view';
+    document.body.classList.toggle('ro',SH.role==='view');
+    await sync();
+  }catch(e){
+    if(e.status===403)blockedScreen();
+    else{console.warn('guest',e);toast('לא הצלחתי לפתוח את האילן. בדוק את החיבור ורענן.')}
+  }
+}
+
+/* ---------- quiz: who knows the nephews ---------- */
+// כל אח ממלא את הילדים שלו (זו האמת) ומנחש את הילדים של שאר האחים. הכול מוסתר בשרת עד החשיפה.
+const Q={id:'',token:'',k:'',owner:false,game:null,players:[],progress:{},mine:{},answers:null,timer:null,saveT:null,dirty:false,chain:Promise.resolve(),open:new Set()};
+const QKEY='shorashim.quiz';
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const sibs=()=>(Q.game&&Array.isArray(Q.game.siblings)?Q.game.siblings:[]).map((s,i)=>({k:String(i),name:str(s&&s.name,80)||'אח/ות '+(i+1)}));
+function cleanKids(a){
+  return (Array.isArray(a)?a:[]).slice(0,25).map(c=>({first:str(c&&c.first,60),gender:['m','f'].includes(c&&c.gender)?c.gender:'o',birth:str(c&&c.birth,30),place:str(c&&c.place,60)}));
+}
+const kidsMap=m=>{const o={};sibs().forEach(s=>o[s.k]=cleanKids(m&&m[s.k]));return o};
+// תאריך לועזי או עברי, תמיד נשמר כלועזי
+function readDate(t){
+  const g=parseInput(t);if(g.ok)return g.v;
+  const h=parseHebText(t),d=h&&hebToGreg(h.d,h.m,h.y);
+  return d?`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`:null;
+}
+const norm=s=>String(s||'').replace(/[֑-ׇ]/g,'').replace(/["'`׳״\-.\s]/g,'').replace(/יי/g,'י').replace(/וו/g,'ו').toLowerCase();
+function gradeFamily(truth,guess){
+  const real=truth.filter(c=>norm(c.first)),used=new Set(),hits=[];
+  let points=0,max=0;
+  real.forEach(c=>max+=1+(c.gender!=='o')+!!readDate(c.birth)+!!norm(c.place));
+  guess.filter(c=>norm(c.first)).forEach(c=>{
+    const i=real.findIndex((r,ix)=>!used.has(ix)&&norm(r.first)===norm(c.first));
+    const h={c,name:i>=0,gender:false,birth:false,place:false};
+    if(i>=0){const r=real[i];used.add(i);
+      h.gender=r.gender!=='o'&&r.gender===c.gender;
+      h.birth=!!readDate(r.birth)&&readDate(c.birth)===readDate(r.birth);
+      h.place=!!norm(r.place)&&norm(r.place)===norm(c.place);
+      points+=1+h.gender+h.birth+h.place}
+    hits.push(h);
+  });
+  return{points,max,hits};
+}
+function quizScores(){
+  return sibs().map(me=>{
+    let points=0,max=0,names=0;
+    sibs().forEach(s=>{if(s.k===me.k)return;
+      const g=gradeFamily((Q.answers[s.k]||{})[s.k]||[],(Q.answers[me.k]||{})[s.k]||[]);
+      points+=g.points;max+=g.max;names+=g.hits.filter(h=>h.name).length});
+    return{k:me.k,name:me.name,points,max,names,played:!!Q.answers[me.k]};
+  }).sort((a,b)=>b.points-a.points||b.names-a.names);
+}
+
+function quizPage(html){
+  const el=$('#quiz');el.hidden=false;
+  el.innerHTML=`<div class="qwrap"><div class="qtop"><h1>${ic('trophy',28)} מי מכיר את האחיינים?</h1>${Q.owner?`<button class="btn sm" data-q="close">${ic('x',16)} חזרה לאילן</button>`:''}</div>${html}</div>`;
+  const c=$('[data-q=close]',el);if(c)c.onclick=closeQuiz;
+  return el;
+}
+function closeQuiz(){clearInterval(Q.timer);const el=$('#quiz');el.hidden=true;el.innerHTML='';el.onclick=el.oninput=el.onsubmit=null}
+const fam=c=>`${esc(c.first)}${c.gender==='m'?' (בן)':c.gender==='f'?' (בת)':''}${c.birth?' · '+esc(fmtDate(readDate(c.birth)||'')||c.birth):''}${c.place?' · '+esc(c.place):''}`;
+function resultsHTML(){
+  const sc=quizScores(),all=sibs(),top=sc[0]&&sc[0].points;
+  const winners=top?sc.filter(s=>s.points===top):[];
+  return `${winners.length?`<div class="win">${ic('trophy',26)}<div>${winners.length>1?'תיקו בראש: ':''}<b>${winners.map(w=>esc(w.name)).join(', ')}</b> ${winners.length>1?'':'מכיר/ה הכי טוב'} · ${top} נקודות</div></div>`:'<p class="bnote">אף אחד לא צבר נקודות.</p>'}
+  <div class="qbox">${sc.map((s,i)=>`<div class="lnk"><span><b>${i+1}. ${esc(s.name)}</b><br><small>${s.played?`${s.names} שמות נכונים`:'לא מילא/ה'}</small></span><b>${s.points} / ${s.max}</b></div>`).join('')}</div>
+  <h2>הענפים של כולם</h2>
+  ${all.map(s=>{const truth=((Q.answers[s.k]||{})[s.k]||[]).filter(c=>c.first);
+    return `<details class="qbox"><summary>הילדים של ${esc(s.name)} (${truth.length})</summary>
+    <div class="qtruth">${truth.length?truth.map(c=>`<div>${fam(c)}</div>`).join(''):`<div>${esc(s.name)} לא מילא/ה את הילדים, ולכן הענף הזה לא נספר.</div>`}</div>
+    ${truth.length?all.filter(o=>o.k!==s.k).map(o=>{const g=gradeFamily(truth,(Q.answers[o.k]||{})[s.k]||[]);
+      return `<div class="qguess"><b>${esc(o.name)}</b> · ${g.points}/${g.max}<div>${g.hits.map(h=>`<span class="${h.name?'yes':'no'}">${h.name?'✓':'✗'} ${esc(h.c.first)}${h.name?[h.gender&&'מין',h.birth&&'תאריך',h.place&&'מקום'].filter(Boolean).map(x=>' +'+x).join(''):''}</span>`).join('')||'<span>לא ניחש/ה</span>'}</div></div>`}).join(''):''}
+    </details>`}).join('')}`;
+}
+async function loadAnswers(){
+  const out={},docs=await listDocs(`games/${Q.id}/answers`);
+  docs.forEach(d=>{if(sibs().some(s=>s.k===d.k))out[d.k]=kidsMap(d.kids)});
+  Q.answers=out;
+}
+
+/* participant */
+const kidRow=c=>`<div class="qkid">
+  <input type="text" data-f="first" placeholder="שם" maxlength="60" value="${esc(c.first)}" aria-label="שם">
+  <select data-f="gender" aria-label="בן או בת"><option value="o">בן/בת?</option><option value="m" ${c.gender==='m'?'selected':''}>בן</option><option value="f" ${c.gender==='f'?'selected':''}>בת</option></select>
+  <input type="text" data-f="birth" placeholder="תאריך לידה" maxlength="30" value="${esc(c.birth)}" aria-label="תאריך לידה" class="${c.birth&&!readDate(c.birth)?'bad':''}">
+  <input type="text" data-f="place" placeholder="מקום לידה" maxlength="60" value="${esc(c.place)}" aria-label="מקום לידה">
+  <button type="button" class="icon-btn" data-q="rm" aria-label="הסרת ילד">${ic('trash',16)}</button></div>`;
+function playerForm(){
+  const me=sibs().find(s=>s.k===Q.k),others=sibs().filter(s=>s.k!==Q.k);
+  const block=(s,own)=>{
+    const list=Q.mine[s.k]||[],n=list.filter(c=>c.first).length;
+    return `<details class="qbox ${own?'own':''}" data-k="${s.k}" ${own||Q.open.has(s.k)?'open':''}><summary>${own?'הילדים שלי':'הילדים של '+esc(s.name)} <small data-n>${n?n+' ילדים':''}</small></summary>
+      <div class="qlist">${(list.length?list:[{first:'',gender:'o',birth:'',place:''}]).map(kidRow).join('')}</div>
+      <button type="button" class="btn sm" data-q="add">${ic('plus',15)} עוד ילד</button></details>`;
+  };
+  const el=quizPage(`<p>שלום <b>${esc(me?me.name:'')}</b>. מלא קודם את הילדים שלך, כי לפיהם יבדקו את האחרים. אחר כך נסה למלא את הילדים של כל אח. אף אחד לא רואה את מה שמילאת עד החשיפה.</p>
+    <p class="bnote">תאריך אפשר לכתוב לועזי (15/03/2010) או עברי (כ״ג סיון תש״ע).</p>
+    ${me?block(me,true):''}${others.map(s=>block(s,false)).join('')}
+    <div class="qsave"><span id="qState">נשמר אוטומטית</span><button class="btn primary" data-q="save">${ic('check')} שמירה</button></div>`);
+  const collect=d=>{
+    Q.mine[d.dataset.k]=$$('.qkid',d).map(r=>{const v=f=>$(`[data-f=${f}]`,r).value.trim();return{first:v('first'),gender:v('gender'),birth:v('birth'),place:v('place')}}).filter(c=>c.first||c.birth||c.place);
+    const n=Q.mine[d.dataset.k].filter(c=>c.first).length;$('[data-n]',d).textContent=n?n+' ילדים':'';
+  };
+  const later=()=>{Q.dirty=true;$('#qState').textContent='שומר…';clearTimeout(Q.saveT);Q.saveT=setTimeout(saveAnswers,900)};
+  el.oninput=e=>{const d=e.target.closest('details[data-k]');if(!d)return;
+    if(e.target.dataset.f==='birth')e.target.classList.toggle('bad',!!e.target.value.trim()&&!readDate(e.target.value.trim()));
+    collect(d);later()};
+  el.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const d=b.closest('details[data-k]');
+    if(b.dataset.q==='add'){$('.qlist',d).insertAdjacentHTML('beforeend',kidRow({first:'',gender:'o',birth:'',place:''}));$('.qlist',d).lastElementChild.querySelector('input').focus()}
+    else if(b.dataset.q==='rm'){b.closest('.qkid').remove();collect(d);later()}
+    else if(b.dataset.q==='save'){clearTimeout(Q.saveT);saveAnswers()}};
+  $$('details[data-k]',el).forEach(d=>d.ontoggle=()=>{d.open?Q.open.add(d.dataset.k):Q.open.delete(d.dataset.k)});
+}
+function saveAnswers(){
+  // שמירות בתור, כדי ששמירה ישנה לא תדרוס חדשה
+  Q.chain=Q.chain.then(async()=>{
+    const kids=JSON.parse(JSON.stringify(Q.mine));
+    const own=(kids[Q.k]||[]).filter(c=>c.first).length;
+    const guessed=Object.keys(kids).filter(k=>k!==Q.k).reduce((n,k)=>n+kids[k].filter(c=>c.first).length,0);
+    const state=t=>{const e=$('#qState');if(e)e.textContent=t};
+    try{
+      await commit([wSet(`games/${Q.id}/answers/${Q.token}`,{k:Q.k,kids,at:Date.now()}),wSet(`games/${Q.id}/progress/${Q.k}`,{own,guessed})]);
+      Q.dirty=false;state('נשמר ✓');
+    }catch(e){state(e.status===403?'המשחק כבר נחשף':'לא נשמר. בדוק את החיבור ולחץ שמירה.')}
+  });
+  return Q.chain;
+}
+async function showResultsForPlayer(){
+  clearInterval(Q.timer);clearTimeout(Q.saveT);
+  await loadAnswers();
+  const el=quizPage(resultsHTML());el.oninput=el.onclick=null;
+}
+async function startPlayer(id,token){
+  Object.assign(Q,{id,token,owner:false});
+  document.body.classList.add('guest');
+  quizPage('<p>טוען את המשחק…</p>');
+  try{
+    await authToken();
+    const pl=await getDoc(`games/${id}/players/${token}`);
+    if(!pl){quizPage('<p>הקישור לא תקין. בקש קישור חדש.</p>');return}
+    await commit([wSet(`games/${id}/members/${uidNow}`,{token})]);
+    Q.k=String(pl.k);Q.game=await getDoc('games/'+id);
+    if(Q.game.mode==='race'){await startRace();return}
+    if(Q.game.revealed){await showResultsForPlayer();return}
+    const saved=await getDoc(`games/${id}/answers/${token}`);
+    Q.mine=kidsMap(saved&&saved.kids);
+    playerForm();
+    Q.timer=setInterval(async()=>{
+      if(document.hidden)return;
+      try{const g=await getDoc('games/'+id);if(g&&g.revealed){Q.game=g;await showResultsForPlayer()}}catch(e){console.warn('quiz',e)}
+    },15000);
+  }catch(e){console.warn('quiz',e);quizPage('<p>לא הצלחתי לפתוח את המשחק. בדוק את החיבור ורענן את העמוד.</p>')}
+}
+
+/* race mode: everyone sees everything, first to fill gets the point */
+const RF={first:'שם',gender:'בן/בת',birth:'תאריך לידה',place:'מקום לידה'};
+const R={items:{},last:''};
+const raceLive=()=>Object.values(R.items).filter(e=>!e.rejected&&(e.field==='first'||(R.items[`${e.k}_${e.kid}_first`]||{rejected:true}).rejected===false));
+const raceValue=e=>e.field==='gender'?(e.value==='m'?'בן':'בת'):e.field==='birth'?(fmtDate(e.value)||e.value):e.value;
+async function racePull(){
+  const query={from:[{collectionId:'entries'}],orderBy:[{field:{fieldPath:'u'},direction:'ASCENDING'}]};
+  // מביאים רק מה שהשתנה מאז הפעם הקודמת
+  if(R.last)query.where={fieldFilter:{field:{fieldPath:'u'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:R.last}}};
+  const rows=await api('POST',`/games/${Q.id}:runQuery`,{structuredQuery:query});
+  let changed=false;
+  rows.forEach(r=>{
+    if(!r.document)return;
+    const d=dec(r.document);
+    if(!ID_RE.test(d._id)||!RF[d.field]||!ID_RE.test(String(d.kid)))return;
+    const e={id:d._id,k:str(d.k,4),kid:d.kid,field:d.field,value:str(d.value,60),by:str(d.by,4),rejected:!!d.rejected,u:str(d.u,40)};
+    const old=R.items[e.id];
+    if(!old||old.u!==e.u){R.items[e.id]=e;changed=true}
+    if(e.u>R.last)R.last=e.u;
+  });
+  return changed;
+}
+async function raceClaim(k,kid,field,value){
+  const id=`${k}_${kid}_${field}`,old=R.items[id];
+  if(old&&!old.rejected)return false;
+  const w=wSet(`games/${Q.id}/entries/${id}`,{k,kid,field,value,by:Q.k,rejected:false});
+  w.updateTransforms=[{fieldPath:'u',setToServerValue:'REQUEST_TIME'}];
+  if(!old)w.currentDocument={exists:false};
+  try{await commit([w]);return true}
+  catch(e){if([400,403,409].includes(e.status))return false;throw e}
+}
+function raceReject(id){
+  const w=wSet(`games/${Q.id}/entries/${id}`,{rejected:true},true);
+  w.updateTransforms=[{fieldPath:'u',setToServerValue:'REQUEST_TIME'}];
+  return commit([w]);
+}
+function raceDraw(){
+  const el=$('#quiz'),ended=!!Q.game.revealed,names=sibs(),live=raceLive();
+  const who=k=>(names.find(s=>s.k===k)||{name:'?'}).name;
+  // שומרים את מה שהוקלד ועוד לא נשלח
+  const typed={};$$('[data-i]',el).forEach(i=>{if(i.value)typed[i.dataset.i]=i.value});
+  const focus=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.i;
+  const sc=names.map(s=>({...s,n:live.filter(e=>e.by===s.k).length,at:live.filter(e=>e.by===s.k).reduce((m,e)=>e.u>m?e.u:m,'')})).sort((a,b)=>b.n-a.n||a.at.localeCompare(b.at));
+  const field=(i,f)=>f==='gender'?`<select data-i="${i}" aria-label="בן או בת"><option value="">בן/בת?</option><option value="m">בן</option><option value="f">בת</option></select>`:`<input type="text" data-i="${i}" placeholder="${RF[f]}" maxlength="60" aria-label="${RF[f]}">`;
+  const branch=s=>{
+    const mine=!Q.owner&&s.k===Q.k,judge=Q.owner||mine;
+    const kids=live.filter(e=>e.k===s.k&&e.field==='first').sort((a,b)=>a.u.localeCompare(b.u));
+    const chip=e=>`<span class="rchip"><b>${esc(raceValue(e))}</b> <small>${esc(who(e.by))}</small>${judge?`<button type="button" data-no="${e.id}" title="לא נכון" aria-label="לא נכון">✗</button>`:''}</span>`;
+    return `<details class="qbox ${mine?'own':''}" data-k="${s.k}" ${mine||Q.open.has(s.k)?'open':''}><summary>${mine?'הילדים שלי (אתה השופט)':'הילדים של '+esc(s.name)} <small>${kids.length?kids.length+' ילדים':''}</small></summary>
+      ${kids.map(n=>`<div class="rkid">${chip(n)}${['gender','birth','place'].map(f=>{const e=live.find(x=>x.k===s.k&&x.kid===n.kid&&x.field===f);
+        return e?chip(e):(!ended&&!judge?`<span class="radd">${field(`${s.k}.${n.kid}.${f}`,f)}<button type="button" class="btn sm" data-det="${s.k}.${n.kid}.${f}">הוסף</button></span>`:'')}).join('')}</div>`).join('')||'<p class="bnote">עוד לא מילאו כאן.</p>'}
+      ${!ended&&!judge?`<form class="qkid rnew" data-new="${s.k}">${Object.keys(RF).map(f=>field(`${s.k}.new.${f}`,f)).join('')}<button class="btn primary sm">הוסף</button></form>`:''}
+    </details>`;
+  };
+  const win=ended&&sc[0]&&sc[0].n?`<div class="win">${ic('trophy',26)}<div><b>${sc.filter(s=>s.n===sc[0].n).map(s=>esc(s.name)).join(', ')}</b> · ${sc[0].n} נקודות</div></div>`:'';
+  quizPage(`<p>${Q.owner?'מירוץ: כולם רואים מה שממלאים. אפשר לסמן ✗ על פרט לא נכון.':ended?'המשחק הסתיים.':`שלום <b>${esc(who(Q.k))}</b>. מלא כמה שיותר על ילדי האחים. כל פרט שווה נקודה, ורק הראשון שממלא אותו זוכה בה. בענף שלך סמן ✗ על מה שלא נכון.`}</p>
+    ${win}<div class="qbox rscore">${sc.map((s,i)=>`<div class="lnk"><span>${i+1}. ${esc(s.name)}</span><span><b>${s.n}</b>${Q.owner&&!ended?` <button class="btn sm" data-link="${s.k}">${ic('copy',14)} קישור</button>`:''}</span></div>`).join('')}</div>
+    ${Q.owner?'<textarea id="qUrl" class="mono" readonly hidden aria-label="קישורים להעתקה"></textarea>':''}
+    ${names.map(branch).join('')}
+    ${Q.owner?`<div class="qsave">${ended?'':'<button class="btn sm" id="qAll">העתק את כל הקישורים</button>'}<button class="btn sm" id="qNew">משחק חדש</button>${ended?'':'<button class="btn primary" id="qEnd">סיים משחק</button>'}</div>`:''}`);
+  Object.entries(typed).forEach(([k,v])=>{const i=$(`[data-i="${k}"]`,el);if(i)i.value=v});
+  if(focus){const i=$(`[data-i="${focus}"]`,el);if(i)i.focus()}
+  $$('details[data-k]',el).forEach(d=>d.ontoggle=()=>{d.open?Q.open.add(d.dataset.k):Q.open.delete(d.dataset.k)});
+}
+async function raceRefresh(force){
+  const g=await getDoc('games/'+Q.id),endedNow=!!g.revealed!==!!Q.game.revealed;
+  Q.game=g;
+  if(await racePull()||endedNow||force)raceDraw();
+}
+// ערך תקין לשליחה, או null
+function raceRead(f,raw){
+  const v=(raw||'').trim();if(!v)return'';
+  if(f!=='birth')return v;
+  const d=readDate(v);if(!d)toast('לא הבנתי את התאריך. כתוב 15/03/2010 או כ״ג סיון תש״ע.');
+  return d;
+}
+async function raceSend(claims){
+  let won=0,lost=0;
+  try{for(const [k,kid,f,v] of claims)(await raceClaim(k,kid,f,v))?won++:lost++;
+    await raceRefresh(true);
+    if(won)toast(won===1?'נקודה שלך!':`${won} נקודות שלך!`);
+    if(lost)toast('חלק כבר מולא, מישהו הקדים אותך.');
+  }catch(e){console.warn('race',e);toast('לא נשמר. בדוק את החיבור.')}
+}
+async function startRace(){
+  clearInterval(Q.timer);R.items={};R.last='';Q.open=new Set();
+  const el=$('#quiz');el.oninput=null;
+  el.onsubmit=async e=>{
+    e.preventDefault();const form=e.target.closest('[data-new]');if(!form)return;
+    const k=form.dataset.new,get=f=>$(`[data-i="${k}.new.${f}"]`,form);
+    const name=get('first').value.trim();if(!norm(name)){get('first').focus();return}
+    const kid='n'+sig(norm(name)),claims=[[k,kid,'first',name]];
+    for(const f of ['gender','birth','place']){const v=raceRead(f,get(f).value);if(v===null)return;if(v)claims.push([k,kid,f,v])}
+    $$('[data-i]',form).forEach(i=>i.value='');
+    await raceSend(claims);
+  };
+  el.onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.det){const [k,kid,f]=b.dataset.det.split('.'),v=raceRead(f,$(`[data-i="${b.dataset.det}"]`,el).value);if(v)await raceSend([[k,kid,f,v]])}
+    else if(b.dataset.no){b.disabled=true;try{await raceReject(b.dataset.no);await raceRefresh(true)}catch(err){console.warn('race',err);toast('לא הצלחתי לסמן.')}}
+    else if(b.dataset.link!==undefined)ownerCopy(ownerLink(b.dataset.link));
+    else if(b.id==='qAll')ownerCopy(sibs().map(s=>`${s.name}: ${ownerLink(s.k)}`).join('\n'));
+    else if(b.id==='qNew')quizNew();
+    else if(b.id==='qEnd')confirmBox('לסיים את המשחק?','אחרי הסיום אי אפשר להוסיף עוד.','סיים',async()=>{try{await commit([wSet('games/'+Q.id,{revealed:true},true)]);await raceRefresh(true)}catch(err){console.warn('race',err);toast('לא הצלחתי לסיים.')}});
+  };
+  await racePull();raceDraw();
+  Q.timer=setInterval(()=>{if(!document.hidden&&!modalEl)raceRefresh().catch(err=>console.warn('race',err))},5000);
+}
+
+/* owner */
+const ownerLink=k=>{const p=Q.players.find(x=>String(x.k)===k);return `${location.origin}${location.pathname}?quiz=${Q.id}&k=${p&&ID_RE.test(p._id)?p._id:''}`};
+async function ownerCopy(text){
+  try{await navigator.clipboard.writeText(text);toast('הועתק.')}
+  catch{const f=$('#qUrl');f.hidden=false;f.value=text;f.focus();f.select()}
+}
+const quizNew=()=>confirmBox('להתחיל משחק חדש?','לא תוכל לחזור מכאן למשחק הזה.','משחק חדש',()=>{try{localStorage.removeItem(QKEY)}catch{}closeQuiz();quizSetup()});
+const parentsForQuiz=()=>Object.values(gameMode&&real?real.people:P()).filter(p=>!p.unknown);
+function openQuiz(){
+  if(!canShare()){modal(`<div class="mh"><h2>מי מכיר את האחיינים?</h2><button class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div><div class="mb"><p style="margin:0">כדי שכל אח ישחק מהמכשיר שלו, צריך לחבר שרת Firebase חינמי ולהעלות את האתר. ההוראות בקובץ README.md.</p></div>`);return}
+  const saved=lsGet(QKEY);
+  if(saved&&ID_RE.test(saved.id||'')){Q.id=saved.id;Q.owner=true;ownerBoard();return}
+  quizSetup();
+}
+function quizSetup(){
+  const people=(gameMode&&real)?real.people:P(),demo=S.demo;
+  const kidsOf=id=>Object.values(people).filter(c=>c.parents.includes(id)&&!c.unknown);
+  const seen=new Set(),options=parentsForQuiz().filter(p=>{const ks=kidsOf(p.id);const key=ks.map(c=>c.id).sort().join();if(ks.length<2||seen.has(key))return false;seen.add(key);return true}).sort((a,b)=>kidsOf(b.id).length-kidsOf(a.id).length);
+  if(demo||!options.length){toast(demo?'זה עץ לדוגמה. צור אילן משלך כדי לשחק.':'צריך באילן הורה עם לפחות 2 ילדים שיש להם שם.');return}
+  const w=modal(`<div class="mh"><h2>משחק האחיינים</h2><button class="icon-btn" data-close aria-label="סגור">${ic('x')}</button></div>
+    <div class="mb"><div class="field"><label>סוג המשחק</label><div class="seg">
+      <label><input type="radio" name="qMode" value="secret" checked><span>חשאי: חושפים בסוף</span></label><label><input type="radio" name="qMode" value="race"><span>מהירות: כולם רואים</span></label></div>
+      <div class="hint">בחשאי כל אחד ממלא לבד והניקוד על מה שנכון. במהירות הראשון שממלא פרט זוכה בנקודה.</div></div>
+    <div class="field"><label for="qParent">הילדים של מי משחקים?</label><select id="qParent">${options.map(p=>`<option value="${p.id}">${esc(fullName(p))} (${kidsOf(p.id).length} ילדים)</option>`).join('')}</select></div>
+    <div class="field"><label>המשתתפים</label><div id="qWho" class="stack"></div></div></div>
+    <div class="mf"><span class="grow"></span><button class="btn" data-close>ביטול</button><button class="btn primary" id="qCreate">${ic('trophy')} צור משחק</button></div>`);
+  const sel0=$('#qParent',w);
+  const draw=()=>{$('#qWho',w).innerHTML=kidsOf(sel0.value).map(c=>`<label class="check"><input type="checkbox" checked value="${c.id}"> ${esc(fullName(c))}</label>`).join('')};
+  sel0.onchange=draw;draw();
+  $('#qCreate',w).onclick=async e=>{
+    const chosen=$$('#qWho input:checked',w).map(i=>people[i.value]);
+    if(chosen.length<2){toast('בחר לפחות 2 משתתפים.');return}
+    e.target.disabled=true;
+    try{
+      await authToken();
+      const id=rnd(20),siblings=chosen.map(c=>({name:`${c.first} ${c.last}`.trim()}));
+      await commit([wSet('games/'+id,{owner:uidNow,revealed:false,mode:$('input[name=qMode]:checked',w).value,siblings,at:Date.now()})]);
+      await commit(chosen.map((c,k)=>wSet(`games/${id}/players/${rnd(24)}`,{k:String(k)})));
+      lsSet(QKEY,{id});Q.id=id;Q.owner=true;closeModal();ownerBoard();
+    }catch(err){console.warn('quiz',err);toast('לא הצלחתי ליצור את המשחק. בדוק את הגדרות Firebase.');e.target.disabled=false}
+  };
+}
+async function ownerBoard(){
+  clearInterval(Q.timer);Q.answers=null;
+  quizPage('<p>טוען…</p>');
+  const el0=$('#quiz');el0.onclick=el0.oninput=el0.onsubmit=null;
+  const newGame=quizNew,copy=ownerCopy;
+  const draw=()=>{
+    const names=sibs();
+    if(Q.game.revealed){const el=quizPage(resultsHTML()+'<button class="btn" id="qNew">משחק חדש</button>');$('#qNew',el).onclick=newGame;return}
+    const el=quizPage(`<p>שלח לכל אח את הקישור האישי שלו. התשובות מוסתרות מכולם, גם ממך, עד שתלחץ על החשיפה.</p>
+      <textarea id="qUrl" class="mono" readonly hidden aria-label="קישורים להעתקה"></textarea>
+      <div class="qbox">${names.map(s=>{const pr=Q.progress[s.k];return `<div class="lnk"><span><b>${esc(s.name)}</b><br><small>${pr?`מילא/ה ${+pr.own||0} ילדים שלו/ה · ניחש/ה ${+pr.guessed||0}`:'עוד לא התחיל/ה'}</small></span><button class="btn sm" data-link="${s.k}">${ic('copy',14)} קישור</button></div>`}).join('')}</div>
+      <div class="qsave"><button class="btn sm" id="qAll">העתק את כל הקישורים</button><button class="btn sm" id="qNew">משחק חדש</button><button class="btn primary" id="qReveal">${ic('trophy')} חשוף הכול וחשב ניקוד</button></div>`);
+    $$('[data-link]',el).forEach(b=>b.onclick=()=>copy(ownerLink(b.dataset.link)));
+    $('#qAll',el).onclick=()=>copy(names.map(s=>`${s.name}: ${ownerLink(s.k)}`).join('\n'));
+    $('#qNew',el).onclick=newGame;
+    $('#qReveal',el).onclick=()=>{
+      const missing=names.filter(s=>!(Q.progress[s.k]&&+Q.progress[s.k].own)).map(s=>s.name);
+      confirmBox('לחשוף את כל התשובות?',`אחרי החשיפה אי אפשר להמשיך למלא ואי אפשר להסתיר שוב.${missing.length?` עדיין לא מילאו את הילדים שלהם: ${missing.join(', ')}. הענפים שלהם לא ייספרו.`:''}`,'חשוף',async()=>{
+        try{await commit([wSet('games/'+Q.id,{revealed:true},true)]);await load()}catch(e){console.warn('quiz',e);toast('החשיפה לא הצליחה. נסה שוב.')}
+      });
+    };
+  };
+  let last='';
+  const load=async()=>{
+    Q.game=await getDoc('games/'+Q.id);
+    if(!Q.game)throw new Error('missing');
+    if(Q.game.mode==='race'){clearInterval(Q.timer);Q.players=await listDocs(`games/${Q.id}/players`);await startRace();return}
+    if(Q.game.revealed){clearInterval(Q.timer);await loadAnswers();draw();return}
+    const [pl,pr]=await Promise.all([listDocs(`games/${Q.id}/players`),listDocs(`games/${Q.id}/progress`)]);
+    Q.players=pl;Q.progress={};pr.forEach(d=>Q.progress[d._id]=d);
+    const now=JSON.stringify(Q.progress);
+    if(now!==last||!$('#qReveal')){last=now;draw()}
+  };
+  try{
+    await load();
+    if(Q.game.mode!=='race'&&!Q.game.revealed)Q.timer=setInterval(()=>{if(!document.hidden&&!modalEl)load().catch(()=>{})},10000);
+  }catch(e){
+    console.warn('quiz',e);
+    const el=quizPage('<p>לא הצלחתי לטעון את המשחק.</p><button class="btn" id="qNew">משחק חדש</button>');$('#qNew',el).onclick=newGame;
+  }
+}
+
+/* ---------- boot ---------- */
+loadLocal();
+$('#btnShare').onclick=openShare;updateShareBadge();
+const qs0=new URLSearchParams(location.search),gTree=qs0.get('tree')||'',gKey=qs0.get('k')||'';
+const asGuest=canShare()&&ID_RE.test(gTree)&&ID_RE.test(gKey)&&!(S.share&&S.share.id===gTree);
+const gQuiz=qs0.get('quiz')||'';
+if(canShare()&&ID_RE.test(gQuiz)&&ID_RE.test(gKey))startPlayer(gQuiz,gKey);
+else if(asGuest)startGuest(gTree,gKey);
+else{
+  loadSeed();
+  if(S.share){const m=lsGet('shorashim.sync.'+S.share.id);if(m){SH.base=m.base||{};SH.meta=m.meta||''}}
+  renderAll();
+  {const h=location.hash.slice(1);if(h==='calendar'||h==='game')setTab(h)}
+  if(L)fitAll(false);
+  if(tab==='tree'&&!qs0.has('room'))showHome();
+  setTimeout(()=>checkReminders(true),900);
+  setInterval(()=>checkReminders(false),60000);
+  initCloud();sync();
+}
+// אפליקציה שאפשר להתקין ושעובדת גם בלי אינטרנט (רק כשהאתר מועלה לרשת)
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.claude)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('offline',e));
+// מבקשים מהדפדפן לא למחוק את הנתונים כשחסר מקום
+if(navigator.storage&&navigator.storage.persist&&!asGuest)navigator.storage.persist().catch(()=>{});
+let installEvent=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+window.addEventListener('online',()=>sync());
+setInterval(()=>{if(!document.hidden)sync()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+})();
+</script>
+</body>
+</html>
