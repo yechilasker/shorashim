@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>שורשים</title>
+<title>לסקר-לוד</title>
 <meta name="theme-color" content="#0B5E63">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -482,7 +482,7 @@ body.ro .add,body.ro .sec:has(.addgrid),body.ro .pn-actions.normal,body.ro .pn-p
 </head>
 <body>
 <header class="top">
-  <div class="brand" data-act="home" role="button" tabindex="0" title="לעמוד הראשי"><div class="mark" id="brandMark"></div><span class="t">שורשים</span></div>
+  <div class="brand" data-act="home" role="button" tabindex="0" title="לעמוד הראשי"><div class="mark" id="brandMark"></div><span class="t">לסקר-לוד</span></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="tree" aria-selected="true" id="tabTree"></button>
     <button class="tab" role="tab" data-tab="calendar" aria-selected="false" id="tabCal"></button>
@@ -1007,7 +1007,7 @@ function showHome(step){
   if(homeStep==='create'){createForm(h);return}
   const has=!S.demo&&Object.keys(S.people).length>0;
   h.innerHTML=`<div class="hero">${HOME_ART}
-    <h1>שורשים</h1>
+    <h1>לסקר-לוד</h1>
     <p class="lead">האילן המשפחתי שלכם במקום אחד: דורות, סיפורים, ימי הולדת ואזכרות.</p>
     ${has?`<button class="big" data-act="home-open">${ic('tree',28)} <span>פתח את ${esc(S.name||'האילן שלי')}</span></button>
       <button class="link" data-act="home-create">צור אילן חדש</button>`
@@ -1421,7 +1421,7 @@ function downloadApp(){
   if(S.demo||!Object.keys(S.people).length){toast('צור קודם אילן משלך.');return}
   const a=document.createElement('a'),d=todayD();
   a.href=URL.createObjectURL(new Blob([buildAppFile()],{type:'text/html'}));
-  a.download=`שורשים ${(S.name||'').replace(/[\\/:*?"<>|]/g,'')} ${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}.html`;
+  a.download=`לסקר-לוד ${(S.name||'').replace(/[\\/:*?"<>|]/g,'')} ${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}.html`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   toast('הקובץ ירד לתיקיית ההורדות.');
 }
